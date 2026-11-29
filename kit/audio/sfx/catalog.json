@@ -1,0 +1,363 @@
+[
+  {
+    "id": "sfx-02",
+    "title": "Swish whoosh",
+    "tags": [
+      "transition",
+      "whoosh"
+    ],
+    "duration_seconds": 0.45,
+    "peak_dbfs": -0.7,
+    "source_url": "https://www.instagram.com/p/DUrV2mgDeIc/",
+    "creator": "mardan.mp4",
+    "source_in": 1.01,
+    "source_out": 1.46,
+    "rights_status": "creator_invites_reuse; underlying_sound_license_unverified",
+    "review_status": "labels_and_waveform_checked_not_listened",
+    "sha256": "dbcdc02341cfb569e8283aeb7f263c191138a9701989d10054d54abd62d0273a",
+    "file": "swish-whoosh.wav",
+    "use": "A major scene or topic change. Pick one whoosh per transition.",
+    "rms_dbfs": -16.5
+  },
+  {
+    "id": "sfx-03",
+    "title": "Click accent",
+    "tags": [
+      "click",
+      "ui"
+    ],
+    "duration_seconds": 0.25,
+    "peak_dbfs": 0.0,
+    "source_url": "https://www.instagram.com/p/DUrV2mgDeIc/",
+    "creator": "mardan.mp4",
+    "source_in": 1.6,
+    "source_out": 1.85,
+    "rights_status": "creator_invites_reuse; underlying_sound_license_unverified",
+    "review_status": "labels_and_waveform_checked_not_listened",
+    "sha256": "104417ac3e386d41cf1dee8b1a97cfe0e4fc2e88ae1c0b9c0d71a6f64b0c4dd0",
+    "file": "click-accent.wav",
+    "use": "A button, checkbox or cart item appearing.",
+    "rms_dbfs": -21.1
+  },
+  {
+    "id": "sfx-04",
+    "title": "Pop accent",
+    "tags": [
+      "pop",
+      "ui"
+    ],
+    "duration_seconds": 0.175,
+    "peak_dbfs": -2.7,
+    "source_url": "https://www.instagram.com/p/DUrV2mgDeIc/",
+    "creator": "mardan.mp4",
+    "source_in": 2.045,
+    "source_out": 2.22,
+    "rights_status": "creator_invites_reuse; underlying_sound_license_unverified",
+    "review_status": "labels_and_waveform_checked_not_listened",
+    "sha256": "303216ca44928d1dd6ddb7276c0eb3434eb7d79a37e2194142db8242a6e3f7a4",
+    "file": "pop-accent.wav",
+    "use": "A card, bubble or image popping in.",
+    "rms_dbfs": -18.1
+  },
+  {
+    "id": "sfx-15",
+    "title": "Punch impact",
+    "tags": [
+      "impact",
+      "punch"
+    ],
+    "duration_seconds": 0.605,
+    "peak_dbfs": -3.4,
+    "source_url": "https://www.instagram.com/p/DUnObnSiKzT/",
+    "creator": "mistertwister.me",
+    "source_in": 1.405,
+    "source_out": 2.01,
+    "rights_status": "creator_invites_reuse; underlying_sound_license_unverified",
+    "review_status": "labels_and_waveform_checked_not_listened",
+    "sha256": "b42bf5df21d5db81982b64d11171ab15e6fa0b368e0f20f517b8b02251d3adaa",
+    "file": "punch-impact.wav",
+    "use": "A literal hit or punchline impact.",
+    "rms_dbfs": -15.1
+  },
+  {
+    "id": "sfx-26",
+    "title": "Short whoosh",
+    "tags": [
+      "transition",
+      "whoosh"
+    ],
+    "duration_seconds": 0.31,
+    "peak_dbfs": -1.8,
+    "source_url": "https://www.instagram.com/p/DQ8HJiaDNoy/",
+    "creator": "haimovmedia",
+    "source_in": 3.14,
+    "source_out": 3.45,
+    "rights_status": "creator_invites_reuse; underlying_sound_license_unverified",
+    "review_status": "labels_and_waveform_checked_not_listened",
+    "sha256": "0bf3f29274ed44ebd27561947d2d31e50f89ee6b46b9094af664c603a336b8e3",
+    "file": "short-whoosh.wav",
+    "use": "A quick scene change; shorter and quieter than the swish.",
+    "rms_dbfs": -17.3
+  },
+  {
+    "id": "sfx-32",
+    "title": "Lock close clunk",
+    "tags": [
+      "lock",
+      "click",
+      "security"
+    ],
+    "duration_seconds": 0.32,
+    "peak_dbfs": -3.0,
+    "source_url": "https://freesound.org/people/Vrymaa/sounds/734641/",
+    "creator": "Vrymaa",
+    "source_in": 0.83,
+    "source_out": 1.15,
+    "rights_status": "cc0_freesound",
+    "license": "CC0 1.0",
+    "review_status": "measured_not_listened",
+    "sha256": "5a9ed1e71f33f33d3901572a4e35953ae25f7c35ca9a5b41e1a1fa8f6e0df48f",
+    "file": "padlock-close.flac",
+    "use": "Locking, encrypting or sealing something shut.",
+    "rms_dbfs": -22.9
+  },
+  {
+    "id": "sfx-33",
+    "title": "Padlock open click",
+    "tags": [
+      "lock",
+      "click",
+      "security"
+    ],
+    "duration_seconds": 0.26,
+    "peak_dbfs": -3.0,
+    "source_url": "https://freesound.org/people/Rudmer_Rotteveel/sounds/536414/",
+    "creator": "Rudmer_Rotteveel",
+    "source_in": 0.0,
+    "source_out": 0.25,
+    "rights_status": "cc0_freesound",
+    "license": "CC0 1.0",
+    "review_status": "measured_not_listened",
+    "sha256": "2441dc0c0a9f62e56ca9364260c8729eb34a00b034c6ca865251500b5b8ee024",
+    "file": "padlock-open.flac",
+    "use": "Unlocking, decrypting or access granted; lighter than the close.",
+    "rms_dbfs": -28.4
+  },
+  {
+    "id": "sfx-35",
+    "title": "Servo motor move",
+    "tags": [
+      "mechanical",
+      "motor",
+      "robot"
+    ],
+    "duration_seconds": 1.24,
+    "peak_dbfs": -3.0,
+    "source_url": "https://freesound.org/people/JoontheFloof/sounds/740247/",
+    "creator": "JoontheFloof",
+    "source_in": 0.08,
+    "source_out": 1.32,
+    "rights_status": "cc0_freesound",
+    "license": "CC0 1.0",
+    "review_status": "measured_not_listened",
+    "sha256": "97003148445b96b0fe9fa767932207b68cd9cd2fe0fc9fc22493122e6c3836fa",
+    "file": "servo-arm.flac",
+    "use": "A robot arm, claw or machine part moving.",
+    "rms_dbfs": -19.5
+  },
+  {
+    "id": "sfx-38",
+    "title": "Screen tap",
+    "tags": [
+      "tap",
+      "phone",
+      "ui",
+      "click"
+    ],
+    "duration_seconds": 0.096,
+    "peak_dbfs": -3.0,
+    "source_url": "https://freesound.org/people/vacuumfan7072/sounds/332713/",
+    "creator": "vacuumfan7072",
+    "source_in": 0.01,
+    "source_out": 0.106,
+    "rights_status": "cc0_freesound",
+    "license": "CC0 1.0",
+    "review_status": "measured_not_listened",
+    "sha256": "fded1f06bbefd9cb3ac97ac7249039cbf43890e96b275f8199409bad70d1fb48",
+    "file": "screen-tap.flac",
+    "use": "A finger pressing a phone button such as Send.",
+    "rms_dbfs": -30.5
+  },
+  {
+    "id": "sfx-41",
+    "title": "Glass ting",
+    "tags": [
+      "glass",
+      "ding",
+      "tone"
+    ],
+    "duration_seconds": 2.597,
+    "peak_dbfs": -3.0,
+    "source_url": "https://freesound.org/people/fleurescence/sounds/573157/",
+    "creator": "fleurescence",
+    "source_in": 0.003,
+    "source_out": 2.6,
+    "rights_status": "cc0_freesound",
+    "license": "CC0 1.0",
+    "review_status": "measured_not_listened",
+    "sha256": "f5e98859c4cbf16557a56764bbc5cdd3afecf22c108cca3988d3edb1b2d2d8a6",
+    "file": "glass-ting.flac",
+    "use": "A clean, precise moment of focus or inspection; long even ring.",
+    "rms_dbfs": -32.6
+  },
+  {
+    "id": "sfx-42",
+    "title": "Electric zap",
+    "tags": [
+      "electric",
+      "zap",
+      "glitch"
+    ],
+    "duration_seconds": 0.235,
+    "peak_dbfs": -3.0,
+    "source_url": "https://freesound.org/people/michael_grinnell/sounds/512471/",
+    "creator": "michael_grinnell",
+    "source_in": 0.0,
+    "source_out": 0.225,
+    "rights_status": "cc0_freesound",
+    "license": "CC0 1.0",
+    "review_status": "measured_not_listened",
+    "sha256": "91d8456869b6f49c2009309f3b42884c8842380a65726e11e50faf9058a6414f",
+    "file": "electric-zap.flac",
+    "use": "A short burst of power or a signal converting; very bright.",
+    "rms_dbfs": -17.8
+  },
+  {
+    "id": "sfx-44",
+    "title": "Heavy switch clack",
+    "tags": [
+      "click",
+      "switch",
+      "mechanical"
+    ],
+    "duration_seconds": 0.36,
+    "peak_dbfs": -3.0,
+    "source_url": "https://freesound.org/people/Deathscyp/sounds/404049/",
+    "creator": "Deathscyp",
+    "source_in": 0.0,
+    "source_out": 0.35,
+    "rights_status": "cc0_freesound",
+    "license": "CC0 1.0",
+    "review_status": "measured_not_listened",
+    "sha256": "c2b8b6c02d58bc22e955374bbae7155276498550e1fdc5326c187675ac0f1082",
+    "file": "relay-click.flac",
+    "use": "A switch thrown, a heavy part locking into place, or a telegraph sounder in Morse rhythm.",
+    "rms_dbfs": -22.8
+  },
+  {
+    "id": "sfx-46",
+    "title": "Fast whoosh",
+    "tags": [
+      "whoosh",
+      "transition"
+    ],
+    "duration_seconds": 0.42,
+    "peak_dbfs": -3.0,
+    "source_url": "https://freesound.org/people/qubodup/sounds/60013/",
+    "creator": "qubodup",
+    "source_in": 0.0,
+    "source_out": 0.42,
+    "rights_status": "cc0_freesound",
+    "license": "CC0 1.0",
+    "review_status": "measured_not_listened",
+    "sha256": "5e19e47fb68f34b52bffbb9de8e844615f86e7edaff407f6cb55daeb9cb97842",
+    "file": "whoosh-fast.flac",
+    "use": "A quick pass-by or something rushing past the lens.",
+    "rms_dbfs": -19.7
+  },
+  {
+    "id": "sfx-47",
+    "title": "Deep whoosh",
+    "tags": [
+      "whoosh",
+      "transition"
+    ],
+    "duration_seconds": 2.65,
+    "peak_dbfs": -3.0,
+    "source_url": "https://freesound.org/people/Paul368/sounds/237980/",
+    "creator": "Paul368",
+    "source_in": 0.1,
+    "source_out": 2.75,
+    "rights_status": "cc0_freesound",
+    "license": "CC0 1.0",
+    "review_status": "measured_not_listened",
+    "sha256": "ac1fd4f6854a2af9f0b23bd4a8a817ce163d793fa1d77c74639e7de8bdba1b58",
+    "file": "whoosh-deep.flac",
+    "use": "A heavy, slow pass-by or big camera move; weak on phone speakers, so layer it.",
+    "rms_dbfs": -17.4
+  },
+  {
+    "id": "sfx-48",
+    "title": "Deep impact boom",
+    "tags": [
+      "boom",
+      "impact"
+    ],
+    "duration_seconds": 5.0,
+    "peak_dbfs": -3.0,
+    "source_url": "https://freesound.org/people/rhapsodize/sounds/255111/",
+    "creator": "rhapsodize",
+    "source_in": 0.0,
+    "source_out": 5.0,
+    "rights_status": "cc0_freesound",
+    "license": "CC0 1.0",
+    "review_status": "measured_not_listened",
+    "sha256": "4ef9a5ac7f2968608036630e59b50ef4dffda16bc94c8a80dda2edb615bea222",
+    "file": "impact-deep.flac",
+    "use": "A big number or reveal landing; mostly sub-bass, so layer it for phone speakers.",
+    "rms_dbfs": -19.9
+  },
+  {
+    "id": "sfx-53",
+    "title": "Tiles falling",
+    "tags": [
+      "clicks",
+      "texture",
+      "tiles"
+    ],
+    "duration_seconds": 2.25,
+    "peak_dbfs": -3.0,
+    "source_url": "https://freesound.org/people/Detective_Lemons/sounds/785585/",
+    "creator": "Detective_Lemons",
+    "source_in": 0.5,
+    "source_out": 2.75,
+    "rights_status": "cc0_freesound",
+    "license": "CC0 1.0",
+    "review_status": "measured_not_listened",
+    "sha256": "ed901aa0e7d077aa800374651444bf92cef21687d7daabdf716bd1212278e5f8",
+    "file": "tile-clicks.flac",
+    "use": "Many pieces landing or falling into place.",
+    "rms_dbfs": -22.7
+  },
+  {
+    "id": "sfx-54",
+    "title": "Soft pop",
+    "tags": [
+      "pop",
+      "ui"
+    ],
+    "duration_seconds": 0.06,
+    "peak_dbfs": -3.0,
+    "source_url": "https://freesound.org/people/ImAFoley/sounds/537061/",
+    "creator": "ImAFoley",
+    "source_in": 0.0,
+    "source_out": 0.06,
+    "rights_status": "cc0_freesound",
+    "license": "CC0 1.0",
+    "review_status": "measured_not_listened",
+    "sha256": "e17dfcc248b9b51c8d66590db70f38198cb24afc6a6a697cca6efad0d012c4aa",
+    "file": "pop-soft.flac",
+    "use": "A small label, card or bubble appearing.",
+    "rms_dbfs": -17.1
+  }
+]

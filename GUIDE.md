@@ -1,0 +1,34 @@
+# Making a reel with reel-pipeline-3
+
+`reel-pipeline-3` upgrades the hybrid node workflow of v2 with the visual directing, style-locking, physics-driven motion kit, automated motion-density audits, and event-synced sound used by top code-animation creators (`@speedy_devv` and `@charles.zhengg`).
+
+## Setup (one-time)
+
+1. Put `pipe3` and `rp3` on your `PATH` (in `~/.zshrc`):
+   ```sh
+   export PATH="$HOME/.gemini/config/skills/reel-pipeline-3/bin:$PATH"
+   # or if running directly from the repo checkout:
+   export PATH="/Users/rohitagrawal/projects/social_videos/skills/reel-pipeline-3/bin:$PATH"
+   ```
+   `pipe3` builds its Python `.venv` automatically on first run (or run `scripts/setup.sh`).
+2. Optional fresh reviewer agent: link `agents/reel-reviewer.md` into your agent directory.
+3. Optional reference benchmark: drop any `@speedy_devv` or `@charles.zhengg` MP4 into `assets/reference/bar.mp4` so `pipe3 motion <video> --bar assets/reference/bar.mp4` measures your reel's motion density directly against it.
+
+## End-to-end flow
+
+1. **Start** — `/reel-pipeline-3 start productions/<slug>, script at <path>, voiceover at <path>`
+   Sets up the reel, extracts word-exact timestamps (`beats.json`) via Whisper, checks runtime against 90 s, and flags opening-hook pacing risks.
+2. **Discover** — `/reel-pipeline-3 discover`
+   Runs an unconstrained picture brainstorm + clarity/surprise/spectacle picker so every beat gets an inventive visual metaphor instead of a literal diagram, and recommends 2–3 style packs.
+3. **Style** — `/reel-pipeline-3 style`
+   Scaffolds `remotion/` + `kit/` and renders actual `1080×1920` style frames of the hero beat (plus 270×480 phone previews) so you lock the visual bar on real pixels before building the reel.
+4. **Plan** — `/reel-pipeline-3 plan`
+   Groups beats into cohesive **Acts** sharing `setup.world` (atmospheric stage, lighting, camera spine), generates `PLAN.md`, `graph.yaml`, `film_rules.md`, `interfaces.md`, and self-contained `nodes/<id>/prompt.md` files, then stops.
+5. **Work & Pack** — Build nodes in Claude Code (`/reel-pipeline-3 work <id>`) or pack for an external chat (`rp3 pack <id>` → `rp3 apply <id> reply.md --write`).
+   - Hero 3D scenes, `setup.world`, dense Remotion motion, and `assembly` work best in Claude Code because visual quality comes from rendering stills and iterating.
+   - Isolated utilities, dataviz, or Manim insets can run cleanly in external chats.
+6. **Inspect & Motion-Check** — Run `pipe3 inspect <id>` and `pipe3 motion <id>` anytime to extract key-word frames, a 30-frame temporal motion strip, safe-zone overlays, dead-void metrics, and flicker scans in one command.
+7. **Review** — `/reel-pipeline-3 review <id>` (in a fresh session or `reel-reviewer`)
+   Focuses on mute-test comprehension, visual density, look-bar match, and motion weight (capped at 2 rounds).
+8. **Assembly & Mix** — Renders `Master`, binds SFX automatically to every act's exported `EVENTS[]` via `pipe3 mix` (`mix_audio.py`), runs full-film `pipe3 motion` + QA, and exports `-14 LUFS` H.264 for Instagram Reels.
+9. **Learn** — `/reel-pipeline-3 learn` captures analytics and production lessons into `references/lessons.md`.

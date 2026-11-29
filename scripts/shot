@@ -1,0 +1,25 @@
+#!/bin/sh
+# Run the Blender 5 harness on one shot from the reel folder:
+#   shot sNN check | preview | render | open
+SRC="$0"
+while [ -L "$SRC" ]; do
+  LINK_DIR="$(cd -P "$(dirname "$SRC")" && pwd -P)"
+  SRC="$(readlink "$SRC")"
+  case "$SRC" in
+    /*) ;;
+    *) SRC="$LINK_DIR/$SRC" ;;
+  esac
+done
+DIR="$(cd -P "$(dirname "$SRC")" && cd .. && pwd -P)"
+SHOT="$1"; MODE="${2:-preview}"
+[ -n "$SHOT" ] || { sed -n '2,3p' "$0"; exit 1; }
+shift; [ $# -gt 0 ] && shift
+CFG="blender/shots/$SHOT.json"
+[ -f "$CFG" ] || { echo "No $CFG here. Run 'pipe3 shot-config' from the reel folder."; exit 1; }
+BL="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
+[ -x "$BL" ] || BL="$(command -v blender)"
+[ -x "$BL" ] || { echo "Blender not found. Set BLENDER=/path/to/Blender"; exit 1; }
+if [ "$MODE" = "open" ]; then
+  exec "$BL" -P "$DIR/scripts/blender/harness.py" -- "$PWD/$CFG" --open "$@"
+fi
+exec "$BL" -b --factory-startup -P "$DIR/scripts/blender/harness.py" -- "$PWD/$CFG" "--$MODE" "$@"

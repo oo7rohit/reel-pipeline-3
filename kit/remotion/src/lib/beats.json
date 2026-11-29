@@ -1,0 +1,17 @@
+{
+  "fps": 30,
+  "total_s": 2.0,
+  "gaps": [],
+  "beats": {
+    "b01": {
+      "text": "Starter beat placeholder replaced by sync-data.",
+      "start": 0.0,
+      "end": 2.0,
+      "words": [
+        {"w": "Starter", "start": 0.05, "end": 0.45},
+        {"w": "beat", "start": 0.46, "end": 0.85},
+        {"w": "placeholder.", "start": 0.86, "end": 1.85}
+      ]
+    }
+  }
+}

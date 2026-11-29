@@ -1,0 +1,141 @@
+# Node patterns for pipeline/graph.yaml (reel-pipeline-3).
+# Replace every {{…}} / NN / <reel> placeholder before `pipe3 validate`.
+
+nodes:
+  - id: setup.remotion
+    title: Remotion project, v3 motion/3D/2D kit and tokens
+    executor: ai
+    kind: setup
+    group: setup
+    route: claude-code
+    needs: [timing]
+    prompt: nodes/setup.remotion/prompt.md
+    outputs:
+      - {path: remotion/package.json, check: file}
+      - {path: remotion/tsconfig.json, check: file}
+      - {path: remotion/remotion.config.ts, check: file}
+      - {path: remotion/src/index.ts, check: file}
+      - {path: remotion/src/Root.tsx, check: file}
+      - {path: remotion/src/lib/beats.ts, check: file}
+      - {path: remotion/src/lib/vo.ts, check: file}
+      - {path: remotion/src/lib/tokens.ts, check: file}
+      - {path: remotion/src/lib/fonts.ts, check: file}
+      - {path: remotion/src/lib/preview.ts, check: file}
+      - {path: remotion/src/lib/motion2d.ts, check: file}
+      - {path: remotion/src/lib/events.ts, check: file}
+      - {path: remotion/src/lib/beats.test.ts, check: file}
+      - {path: remotion/src/lib/motion2d.test.ts, check: file}
+      - {path: remotion/src/kit/three-canvas.tsx, check: file}
+      - {path: remotion/src/kit/finish.tsx, check: file}
+      - {path: remotion/src/kit/camera2d.tsx, check: file}
+      - {path: remotion/src/kit/TactileUI.tsx, check: file}
+      - {path: remotion/src/kit/KineticType.tsx, check: file}
+      - {path: remotion/src/kit/Stage.tsx, check: file}
+      - {path: remotion/src/previews/Kit.entry.tsx, check: file}
+
+  - id: setup.world
+    title: Shared atmospheric stage, materials, hero props and camera poses
+    executor: ai
+    kind: setup_world
+    group: setup
+    route: claude-code
+    needs: [setup.remotion]
+    prompt: nodes/setup.world/prompt.md
+    outputs:
+      - {path: remotion/src/world/index.ts, check: file}
+      - {path: remotion/src/world/materials.ts, check: file}
+      - {path: remotion/src/world/poses.ts, check: file}
+      - {path: remotion/src/world/StagePreset.tsx, check: file}
+      - {path: remotion/src/previews/World.entry.tsx, check: file}
+
+  - id: setup.sourcing
+    title: Free stock footage, archival media, data sources
+    executor: ai
+    kind: stock
+    group: setup
+    route: claude-code
+    needs: [timing]
+    prompt: nodes/setup.sourcing/prompt.md
+    outputs:
+      - {path: assets/LICENSES.md, check: file}
+      - {path: assets/SOURCES.md, check: file}
+      - {path: assets/contact_sheet.png, check: image, size: any}
+
+  - id: setup.sound
+    title: Music bed and real/designed SFX palette
+    executor: ai
+    kind: sound
+    group: setup
+    route: claude-code
+    needs: [timing]
+    prompt: nodes/setup.sound/prompt.md
+    outputs:
+      - {path: assets/sfx/sound_palette.md, check: file}
+      - {path: assets/sfx/cue_sheet.yaml, check: file}
+      - {path: assets/music/bed.wav, check: audio}
+
+  # Continuous Act: 3D (Three.js + Stage + Shutter) or Tactile 2D/UI (<CameraHtml>/<Camera> + TactileUI + motion2d)
+  - id: act01.hook
+    title: "Act 1 (Hook): <Frame-0 contradiction and escalation>"
+    executor: ai
+    kind: threejs                       # or remotion
+    group: build
+    route: claude-code
+    step: "01-02"
+    beats: [b01, b02]
+    needs: [setup.remotion, setup.world]
+    prompt: nodes/act01.hook/prompt.md
+    outputs:
+      - {path: remotion/src/steps/Act01.tsx, check: file}
+      - {path: remotion/src/steps/Act01.events.ts, check: file}
+      - {path: remotion/src/previews/Act01.entry.tsx, check: file}
+      - {path: renders/three/act01.mov, check: video, frames: auto}
+
+  - id: act02.mechanism
+    title: "Act 2: <continuous mechanism sequence>"
+    executor: ai
+    kind: remotion                      # or threejs
+    group: build
+    route: claude-code
+    step: "03-05"
+    beats: [b03, b04, b05]
+    needs: [setup.remotion, setup.world]
+    prompt: nodes/act02.mechanism/prompt.md
+    outputs:
+      - {path: remotion/src/steps/Act02.tsx, check: file}
+      - {path: remotion/src/steps/Act02.events.ts, check: file}
+      - {path: remotion/src/previews/Act02.entry.tsx, check: file}
+      - {path: renders/remotion/act02.mov, check: video, frames: auto}
+
+  - id: s06.manim
+    title: "Step 06: <transparent mathematical inset>"
+    executor: ai
+    kind: manim
+    group: build
+    route: either
+    step: "06"
+    beats: [b06]
+    needs: [timing]
+    prompt: nodes/s06.manim/prompt.md
+    outputs:
+      - {path: manim/s06_inset.py, check: file}
+      - {path: renders/manim/s06.mov, check: video, frames: auto, alpha: true}
+
+  - id: assembly
+    title: Master composition, event-synced audio mix, motion QA and export
+    executor: ai
+    kind: assembly
+    group: finish
+    route: claude-code
+    needs: [act01.hook, act02.mechanism, setup.sound]
+    prompt: nodes/assembly/prompt.md
+    outputs:
+      - {path: remotion/src/Master.tsx, check: file}
+      - {path: remotion/src/previews/Master.entry.tsx, check: file}
+      - {path: out/audio/events.json, check: file}
+      - {path: out/audio/mix_master.wav, check: audio}
+      - {path: out/<reel>_master.mov, check: video}
+      - {path: out/<reel>_ig.mp4, check: video}
+      - {path: out/cover.png, check: image}
+      - {path: out/caption_credits.txt, check: file}
+      - {path: out/qa/qa.md, check: file}

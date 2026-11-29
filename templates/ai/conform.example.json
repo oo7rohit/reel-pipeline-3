@@ -1,0 +1,15 @@
+{
+  "_note": "Pattern for ai/sKK/conform.json. Run `pipe3 conform ai/sKK/conform.json`.",
+  "out": "renders/ai/sKK.mp4",
+  "frames": 118,
+  "sources": {
+    "clip": {"video": "ai/sKK/take.mp4"},
+    "end": {"image": "ai/sKK/end_frame.png"}
+  },
+  "segments": [
+    {"frames": [0, 14], "show": {"source": "clip", "at": 0}},
+    {"frames": [15, 95], "show": {"source": "clip", "from": 0, "speed": [0.8, 1.5]}},
+    {"frames": [96, 104], "dissolve": [{"source": "clip", "at": "last"}, {"source": "end"}]},
+    {"frames": [105, 117], "show": {"source": "end"}}
+  ]
+}

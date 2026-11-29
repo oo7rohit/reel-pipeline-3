@@ -1,0 +1,50 @@
+# Map of one reel for reel-pipeline-3 (`pipe3 init` writes this starter).
+# Format: references/graph.md
+reel: {{REEL}}
+title: {{TITLE}}
+fps: 30
+size: [1080, 1920]
+handles: 15
+beats_file: assets/vo/beats.json
+style_tokens: shared/style_tokens.json
+style_pack: tactile-ui                  # locked after `style`: tactile-ui | luminous-3d | realistic-3d | editorial-collage | handmade-2d | custom
+# reference_bar: assets/reference/bar.mp4
+blender_defaults:
+  scene_script: blender/scene.py
+  render: {engine: eevee, samples: 24, view_transform: AgX, shadows: true, raytracing: true}
+
+nodes:
+  - id: script
+    title: Final script
+    executor: human
+    kind: intake
+    group: intake
+    packet: pipeline/packets/intake.md
+    outputs:
+      - {path: scripts/script.txt, check: file}
+
+  - id: vo
+    title: Final voiceover
+    executor: human
+    kind: intake
+    group: intake
+    needs: [script]
+    packet: pipeline/packets/intake.md
+    outputs:
+      - {path: assets/vo/vo_source.*, check: audio}
+
+  - id: timing
+    title: Word timings and beats from the voiceover
+    executor: ai
+    kind: timing
+    group: plan
+    route: claude-code
+    needs: [script, vo]
+    prompt: pipeline/prompts/timing.md
+    outputs:
+      - {path: assets/vo/beats.json, check: json, keys: [fps, beats]}
+      - {path: assets/vo/vo_full.wav, check: audio}
+      - {path: pipeline/beat_map.yaml, check: file}
+      - {path: reports/timing.md, check: file}
+
+  # The planner appends setup, world, act, sound, and assembly nodes below.

@@ -1,0 +1,103 @@
+---
+name: reel-pipeline-3
+description: >
+  Produce high-retention 9:16 explainer Reels in the style of speedy_devv and charles.zhengg:
+  kinetic UI, physical 3D worlds, continuous camera journeys, event-synced sound, and hybrid node
+  execution. Triggers on reel-pipeline-3, starting a reel (start), brainstorming pictures (discover),
+  rendering style frames (style), planning acts/nodes (plan), building/reviewing/inspecting a node
+  (work, review, inspect), checking motion density (motion), status, revise, or learn.
+---
+
+# Reel pipeline 3
+
+Build cinema-grade 9:16 explainers (60–90 s) by **discovering inventive pictures first, locking a rendered style frame before building, staging acts inside a continuous atmospheric world, animating with physics and secondary mechanics, and binding sound to exported motion events**.
+
+The creator keeps full control over execution route (Claude Code, external chat via `rp3 pack`/`apply`, or Blender/AI tools) and approvals. Nothing runs without the creator starting it.
+
+`$SKILL` resolves dynamically from the installed skill directory (`~/.gemini/config/skills/reel-pipeline-3` or `skills/reel-pipeline-3`).
+- `pipe3` (`$SKILL/bin/pipe3`): `init`, `beats`, `frames`, `validate`, `status`, `next`, `queue`, `set`, `check`, `deliver`, `approve`, `reset`, `inspect`, `motion`, `events`, `board`, `mix`, `kit`, `shot-config`, `conform`, `dot`, `log`.
+- `rp3` (`$SKILL/bin/rp3`): `status`, `pack`, `apply`, `sync`.
+- `shot` (`$SKILL/scripts/shot`): Blender 5 harness (creator runs it; API in `references/harness-api.md`).
+
+## Core Principles
+
+1. **Discover before committing (`directing.md`).** Brainstorm surprising physical/analogous/impossible pictures in a fresh context *before* choosing tools or layout. Pick on **mute-test clarity**, **screenshot surprise**, and **motion spectacle**.
+2. **Lock the look on pixels (`styles/README.md`).** Never default to a hardcoded dark wireframe template. Render 2–3 contrasting **style frames** in code before building all acts, and validate beat progression on a **key-frame board** (plus a rough **animatic** when meaning lives in motion).
+3. **Full-bleed world + UI-safe core (`motion-craft.md`).** Fill 100% of `1080×1920` with depth layers, gradient ground/horizon, fog, and near-lens bokeh so zero frames have a dead bottom third. Keep focal text, labels, and hero faces inside the UI-safe core (`x 80–940, y 240–1260`; captions at `y 1290–1470`).
+4. **Physical weight and continuous motion (`kit/remotion/`).** Every beat has a visible event on its key word, powered by springs, anticipation, slam-and-recoil, staggered part flight, `Stage` lighting, `Shutter` motion blur, and `Camera` movement. Measure every render with `pipe3 motion`.
+5. **Event-synced sound (`audio-craft.md`).** Scenes export `EVENTS[]` from their exact animation constants. Sound binds to contact frames using real foley samples first and musical-key `designed.py` synthesis second.
+6. **Automate hygiene; review craft (`reviewing.md`).** `pipe3 check`, `pipe3 inspect`, and `pipe3 motion` verify contracts, frame counts, flicker, dead voids, and safe zones. Human/agent reviews judge **mute comprehension, visual richness vs the approved style frame, and kinetic energy**—capped at 2 rounds.
+
+## The Node Folder
+
+```
+nodes/<id>/
+  prompt.md           self-contained node brief
+  image_prompt.md     optional AI start-image reference prompt
+  start_image.png     creator-supplied reference image
+  standin_prompt.md   optional placeholder brief for human-tool nodes
+  worked_1.md         concise build summary (files, events, tested checks)
+  review_1.md         craft review verdict + numbered fixes (R1…)
+  stills/             extracted frames, temporal strips, safe-zone overlays
+```
+
+## Modes
+
+Take the mode from the command or request (`/reel-pipeline-3 start`, `discover`, `style`, `plan`, `work <id>`, `inspect <id>`, `motion <target>`, `review <id>`, `status`, `revise <what>`, `learn`). If unclear, run `rp3 status` and ask.
+
+### `start <dir>`: intake and word-exact timing
+1. Set up the folder (default `productions/<slug>`): `pipe3 init <dir> --title "<title>"`.
+2. Copy script to `scripts/script.txt` and voiceover to `assets/vo/vo_source.<ext>`, then `pipe3 check script` and `pipe3 check vo`.
+3. Run `pipeline/prompts/timing.md` (`pipe3 beats --list` → `pipeline/beat_map.yaml` → `pipe3 beats`). Flag runtime over 90 s and check hook pacing against `findings.md` (Frame-0 claim, 3–10 s escalation, no mid-video recap) before discovery.
+
+### `discover`: picture ideation and hook lock
+Read `references/directing.md` and `references/lessons.md`. Run `pipeline/prompts/discover.md` (fresh-context picture brainstorm + clarity/surprise/spectacle picker), select 2–3 distinct candidate visual styles from `styles/`, write `pipeline/DISCOVERY.md`, and **stop** with a clear recommendation for the creator to pick the concept and style candidates.
+
+### `style`: rendered style frames before planning
+Read the chosen packs in `styles/` and `references/motion-craft.md`. Scaffold minimal `remotion/` + `$SKILL/kit/remotion/` and render 2–3 contrasting `1080×1920` style frames of the hero/hook beat (plus 270×480 phone thumbnails) into `reports/style_frames/`, assemble a comparison sheet via `pipe3 board`, and **stop** for the creator to lock the look.
+
+### `plan`: world-first act graph and prompts
+Follow `references/planning.md` (`pipeline/prompts/plan.md`). Group beats into cohesive **Acts** sharing `setup.world` (`Stage`, materials, camera spine, shared props), write `pipeline/PLAN.md`, `pipeline/graph.yaml`, `pipeline/film_rules.md`, `pipeline/interfaces.md`, `nodes/INDEX.md`, and self-contained `nodes/<id>/prompt.md` files. Run `pipe3 validate` and `rp3 status`. **Stop** and present the act/node plan and creator tasks. Build nothing without approval.
+
+### `work <id>`: build one node
+Run only when requested for `<id>`.
+1. Read `nodes/<id>/prompt.md` and verify `Required External Context` files exist (`start_image.png` may be skipped if creator says so). If `review_N.md` exists, resolve every numbered item.
+2. Build only `<id>`'s deliverables in `graph.yaml` using the `kit/` motion & world primitives and exporting `EVENTS[]`.
+3. Render, then run `pipe3 check <id>`, `pipe3 inspect <id>`, and (for video clips) `pipe3 motion <id>`. Read the extracted stills and temporal strip; fix low-density motion, dead voids, or off-beat timing; re-render.
+4. Write concise `nodes/<id>/worked_<N>.md` from `templates/node/worked.md` (and `rp3 sync`). Never review your own work.
+
+### `inspect <id>` / `motion <target>`
+- `pipe3 inspect <id>`: extracts first/last/key-word frames, a 30-frame fastest-second temporal strip, a 270×480 phone thumbnail, and a UI safe-zone overlay, plus measures flicker and dead-void %.
+- `pipe3 motion <target> [--bar REF.mp4]`: runs `motion_check.py` against viral motion thresholds or a reference reel (`@speedy_devv` / `@charles.zhengg` clip), generating strips for any static stretch.
+
+### `review <id>`: visual and craft review
+Read `references/reviewing.md`. Run `pipe3 check <id>`, `pipe3 inspect <id>`, and `pipe3 motion <id>` first. Look at the stills and temporal strip, run a captionless mute-test check, compare against the locked style frame, and write `nodes/<id>/review_<N>.md` (plus `rp3 sync`). If this session wrote `<id>`'s files, recommend a fresh session or `reel-reviewer`. Escalate to the creator after 2 failed rounds on the same issue.
+
+### `status` / `revise <what>` / `learn`
+- `status`: `rp3 status` — node table, verdicts, runnable nodes, and creator tasks.
+- `revise <what>`: update `graph.yaml`, `film_rules.md`, or `interfaces.md`, prepend `> Plan change (<date>): <what changed>` to affected `prompt.md` files, and `pipe3 validate`.
+- `learn`: after shipping, capture retention/craft findings into `references/lessons.md` and `findings.md` with creator approval.
+
+## Rules
+
+- **Never start node execution autonomously.** Only build or review a node when the creator explicitly asks for that node.
+- **Every prompt stands alone.** External chats see only `prompt.md` and `Required External Context`: paste exact frame numbers from `pipe3 frames`, full `film_rules.md`, and verbatim signatures from `interfaces.md`.
+- **One owner per file.** Each node edits only its listed `outputs` in `graph.yaml`.
+- **Done means visual + measured proof.** A PASS requires passing `pipe3 check`, inspected stills and temporal strips, and motion/mute verification.
+- **Never fabricate.** Real objects, dates, stats, and sources require verified provenance; mark missing data `[[SOURCE NEEDED]]`. No watermarks or paid API assumptions.
+- **Don't hardcode models or effort.** Leave model selection to the creator.
+
+## Reference Index
+
+| Path | When to read |
+|---|---|
+| `references/creator-analysis.md` | `discover`, `style`, `plan`, `review`: `@speedy_devv` & `@charles.zhengg` craft breakdown and `reel-pipeline-2` post-mortem |
+| `references/directing.md` | `discover` and `plan`: brainstorm, picker, hooks, acts, key-frame board/animatic, optional presenter compositing |
+| `references/motion-craft.md` | `style`, `plan`, `work`: springs, 3D mechanics, cameras, typography, framing |
+| `references/planning.md` | `plan`: tool routing, `setup.world`, interfaces, self-contained prompt authoring |
+| `references/audio-craft.md` | `plan`, `work` (`sound`, `assembly`): foley catalog, `designed.py`, `EVENTS[]`, `-14 LUFS` mix |
+| `references/reviewing.md` | `review`, `assembly`: automated hygiene vs creative review, mute test, look-bar |
+| `references/graph.md` | `plan`, `revise`: `graph.yaml` format, output checks, `pipe3` / `rp3` commands |
+| `references/harness-api.md` | `plan` / `work` (Blender only): Blender 5 shot-script API |
+| `references/lessons.md` | `discover`, `plan`, `review`: measured mistakes from past reels |
+| `styles/README.md` | `discover`, `style`: picking and locking visual style packs |

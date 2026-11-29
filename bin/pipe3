@@ -1,0 +1,16 @@
+#!/bin/sh
+# Graph, frame timing, inspection, motion density, audio mix, and check tool for reel-pipeline-3.
+SRC="$0"
+while [ -L "$SRC" ]; do
+  LINK_DIR="$(cd -P "$(dirname "$SRC")" && pwd -P)"
+  SRC="$(readlink "$SRC")"
+  case "$SRC" in
+    /*) ;;
+    *) SRC="$LINK_DIR/$SRC" ;;
+  esac
+done
+DIR="$(cd -P "$(dirname "$SRC")" && cd .. && pwd -P)"
+if [ ! -x "$DIR/.venv/bin/python" ] || ! "$DIR/.venv/bin/python" -c "import yaml, numpy, scipy, PIL" 2>/dev/null; then
+  "$DIR/scripts/setup.sh" >&2 || exit 1
+fi
+exec "$DIR/.venv/bin/python" "$DIR/scripts/pipeline.py" "$@"

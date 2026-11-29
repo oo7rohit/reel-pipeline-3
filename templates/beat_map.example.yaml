@@ -1,0 +1,18 @@
+# Word alignment and beat map for `pipe3 beats`.
+audio: assets/vo/vo_source.*
+script: scripts/script.txt
+words: assets/vo/whisper_words.json
+whisper_model: ~/.local/share/whisper-models/ggml-large-v3-turbo.bin
+out_wav: assets/vo/vo_full.wav
+out_beats: assets/vo/beats.json
+fps: 30
+lead_s: 0.05
+target_lufs: -16
+
+# Clause-level beats in narration order (first 2-4 words as recognised).
+beats:
+  b01: "<first words of hook>"
+  b02: "<first words of beat 2>"
+
+gaps: []
+caption_fixes: []

@@ -1,0 +1,48 @@
+{
+  "_note": "Starter token structure overwritten from ../shared/style_tokens.json by `npm run sync-data`.",
+  "style_pack": "tactile-ui",
+  "canvas": {"width": 1080, "height": 1920, "fps": 30},
+  "color": {
+    "bg": "#0C1018",
+    "bg_fog": "#111927",
+    "surface": "#172030",
+    "surface_hi": "#223047",
+    "line": "#2E3C54",
+    "text": "#F5F7FA",
+    "text_dim": "#9AA6B8",
+    "accent": "#FF9F1C",
+    "accent_2": "#22D3EE",
+    "alert": "#FF4D6D",
+    "ok": "#34D399"
+  },
+  "font": {
+    "sans": "Inter",
+    "mono": "JetBrains Mono",
+    "weight_label": 500,
+    "weight_headline": 800
+  },
+  "size_px": {
+    "headline_min": 84,
+    "headline_max": 144,
+    "label": 42,
+    "unit": 32,
+    "min": 30
+  },
+  "motion": {
+    "spring_freq": 3.0,
+    "spring_damp": 0.62,
+    "enter_frames": 10,
+    "label_hold_frames_min": 24,
+    "handle_frames": 15
+  },
+  "safe_zone_px": {
+    "full_bleed": true,
+    "visual": {"x0": 80, "x1": 940, "y0": 240, "y1": 1260},
+    "upper_centered": {"x0": 80, "x1": 1000, "y0": 240, "y1": 1080},
+    "captions": {"y0": 1290, "y1": 1470},
+    "right_rail": {"x0": 930, "y0": 1080},
+    "ui_top_y": 220,
+    "ui_bottom_y": 1500
+  },
+  "manim_safe_units": {"x0": -3.8, "x1": 3.4, "y0": -2.5, "y1": 6.0}
+}
