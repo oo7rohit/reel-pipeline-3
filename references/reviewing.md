@@ -1,8 +1,10 @@
 # Reviewing a Node (`review`)
 
-A review evaluates `nodes/<id>/worked_N.md` and writes `nodes/<id>/review_N.md`. Reviewers never edit node code and never rubber-stamp without inspecting real rendered pixels.
+A review evaluates `nodes/<id>/worked_1.md` and writes `nodes/<id>/review_1.md`. **Each node gets exactly one review.** Reviewers never edit node code and never rubber-stamp without inspecting real rendered pixels.
 
-**Principle:** Separate **automated hygiene** (run by scripts in seconds) from **creative/visual craft** (judged by a fresh eye). Never repeat the `reel-pipeline-2` mistake of spending 5 review rounds arguing over line-number citations or trivial pixel thresholds while shipping dead empty frames.
+**Principle:** Separate **automated hygiene** (run by scripts in seconds) from **creative/visual craft** (judged by a fresh eye). Never repeat the `reel-pipeline-2` mistake of spending 5 review rounds arguing over line-number citations or trivial pixel thresholds while shipping dead empty frames. That is why there is one review, not a loop.
+
+If a `review_N.md` already exists for the node, stop: the node had its review. Tell the creator it is done (or waiting on its fix pass) and that they can ask for specific fixes with `work <id>`.
 
 ## 1. Automated Gate (Run First)
 
@@ -34,8 +36,13 @@ Read every extracted PNG in `nodes/<id>/stills/inspect/` and judge:
 | **6. Claims & Honesty** | Rendered text and imagery obey `film_rules.md` claim limits; no watermarks, fabricated data, or leftover `[[SOURCE NEEDED]]`. | AI imagery representing a named real model/brand; unverified stats on screen. |
 | **7. Seams & Contracts** | Entry/exit frames align with `interfaces.md` and neighbouring acts (exact hand-off or planned dissolve/cut); `Lane` respects `graph.yaml` ownership. | Mid-motion freeze on an exact handoff; edited shared files outside node ownership. |
 
-## 3. Verdict Rules & Escalation Cap
+## 3. Verdict Rules (One Review, Then Done)
 
-- **PASS:** Automated checks pass (no `FAIL`), Mute Test reads cleanly, Look-Bar and Full-Bleed Density hold, and no unaddressed claim/safe-zone/seam defects remain. (Minor non-visual code style quirks go in `Notes`, never `REVISE`.)
-- **REVISE:** Specific, actionable visual/motion/contract defects (`R1`, `R2`…) each naming what is wrong, exact frame/file, expected fix, and how to verify. Always list `Keep:` so fixes preserve what already works.
-- **BLOCKED:** External input missing, upstream plan contradiction, or **the same issue has failed two review rounds (`review_1` and `review_2`)**. Escalate directly under `For the creator` with concrete options and a clear recommendation—never trigger a 3rd automated polish loop over diminishing returns.
+- **PASS:** Automated checks pass (no `FAIL`), Mute Test reads cleanly, Look-Bar and Full-Bleed Density hold, and no unaddressed claim/safe-zone/seam defects remain. (Minor non-visual code style quirks go in `Notes`, never `REVISE`.) The node is done.
+- **REVISE:** Specific, actionable visual/motion/contract defects (`R1`, `R2`…) each naming what is wrong, exact frame/file, expected fix, and how to verify. There is no second round, so list **every** fix the node needs now, most important first, and make each one checkable by the worker alone. Always list `Keep:` so fixes preserve what already works.
+- **BLOCKED:** External input missing or upstream plan contradiction. Put concrete options and a clear recommendation under `For the creator`.
+
+## 4. After the Review
+
+- The worked pass that answers `review_1` (`worked_2.md`) resolves every `R` item, re-runs `pipe3 check` / `pipe3 inspect` / `pipe3 motion`, and **marks the node done**. Nobody reviews it again; `rp3 pack --review` and `rp3 apply` refuse a second review.
+- After that, the creator asks for any further tweaks directly, usually in a new session (`work <id>` plus what to change). Each lands as the next `worked_N.md`; the node stays done.

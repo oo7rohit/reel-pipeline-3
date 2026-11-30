@@ -1,6 +1,6 @@
 # worked_{{N}}: `{{NODE}}`
 
-**Pass:** {{N}} · **Executed in:** {{Claude Code / external chat}} · **Answers:** {{review_(N-1).md / first pass}}
+**Pass:** {{N}} · **Executed in:** {{Claude Code / external chat}} · **Answers:** {{first pass / review_1.md (fix pass → node done) / creator request: <what they asked>}}
 **Ran and rendered:** {{yes / no}}
 
 ## Files
@@ -8,10 +8,10 @@
 |---|---|---|
 | `{{path}}` | {{created/modified}} | {{summary}} |
 
-## Review items resolved
+## Items resolved
 | Item | What changed | Verified with |
 |---|---|---|
-| {{R1 / first pass: none}} | {{…}} | {{still / command}} |
+| {{R1 / creator request / first pass: none}} | {{…}} | {{still / command}} |
 
 ## Events exported (`EVENTS[]`)
 | Event ID | Word / Trigger | Scene Frame | Pan (`x`) |

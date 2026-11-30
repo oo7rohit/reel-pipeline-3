@@ -4,10 +4,7 @@
 **Reviewed in:** {{Claude Code (fresh / reel-reviewer) / external chat}} · **Date:** {{YYYY-MM-DD}}
 **Evidence inspected:** {{pipe3 check, pipe3 inspect stills, pipe3 motion report, style frame comparison}}
 
-## Prior items (from review_{{N-1}})
-| Item | Resolved in pixels/code? | Notes |
-|---|---|---|
-| {{first review: none}} | | |
+> The node's only review. The pass that answers it marks the node done; there is no second review.
 
 ## Automated Hygiene
 | Check | Result | Summary |
@@ -26,11 +23,11 @@
 | Timing & `EVENTS[]` sync | {{PASS/REVISE}} | {{…}} |
 | Claims & seams | {{PASS/REVISE}} | {{…}} |
 
-## Revision items
+## Revision items (every fix needed, most important first)
 1. **R1: {{short title}}.** {{Visual/motion/contract defect, where (frame/file), expected fix, how to verify.}}
 
 ## Keep
 - {{what already works well and must not regress}}
 
 ## For the creator
-- {{escalations after 2 rounds or creator-only decisions; or "none"}}
+- {{creator-only decisions or missing inputs; or "none"}}

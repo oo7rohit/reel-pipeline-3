@@ -26,7 +26,7 @@ The creator keeps full control over execution route (Claude Code, external chat 
 3. **Full-bleed world + UI-safe core (`motion-craft.md`).** Fill 100% of `1080×1920` with depth layers, gradient ground/horizon, fog, and near-lens bokeh so zero frames have a dead bottom third. Keep focal text, labels, and hero faces inside the UI-safe core (`x 80–940, y 240–1260`; captions at `y 1290–1470`).
 4. **Physical weight and continuous motion (`kit/remotion/`).** Every beat has a visible event on its key word, powered by springs, anticipation, slam-and-recoil, staggered part flight, `Stage` lighting, `Shutter` motion blur, and `Camera` movement. Measure every render with `pipe3 motion`.
 5. **Event-synced sound (`audio-craft.md`).** Scenes export `EVENTS[]` from their exact animation constants. Sound binds to contact frames using real foley samples first and musical-key `designed.py` synthesis second.
-6. **Automate hygiene; review craft (`reviewing.md`).** `pipe3 check`, `pipe3 inspect`, and `pipe3 motion` verify contracts, frame counts, flicker, dead voids, and safe zones. Human/agent reviews judge **mute comprehension, visual richness vs the approved style frame, and kinetic energy**—capped at 2 rounds.
+6. **Automate hygiene; review craft (`reviewing.md`).** `pipe3 check`, `pipe3 inspect`, and `pipe3 motion` verify contracts, frame counts, flicker, dead voids, and safe zones. Human/agent reviews judge **mute comprehension, visual richness vs the approved style frame, and kinetic energy**. **Each node gets exactly one review**; the pass that answers it marks the node done. Later tweaks come from the creator directly, never from another review.
 
 ## The Node Folder
 
@@ -37,7 +37,9 @@ nodes/<id>/
   start_image.png     creator-supplied reference image
   standin_prompt.md   optional placeholder brief for human-tool nodes
   worked_1.md         concise build summary (files, events, tested checks)
-  review_1.md         craft review verdict + numbered fixes (R1…)
+  review_1.md         the node's only review: verdict + numbered fixes (R1…)
+  worked_2.md         fix pass answering review_1 → node is done (no second review)
+  worked_3.md …       later creator-requested fixes; the node stays done
   stills/             extracted frames, temporal strips, safe-zone overlays
 ```
 
@@ -61,20 +63,25 @@ Follow `references/planning.md` (`pipeline/prompts/plan.md`). Group beats into c
 
 ### `work <id>`: build one node
 Run only when requested for `<id>`.
-1. Read `nodes/<id>/prompt.md` and verify `Required External Context` files exist (`start_image.png` may be skipped if creator says so). If `review_N.md` exists, resolve every numbered item.
+1. Read `nodes/<id>/prompt.md` and verify `Required External Context` files exist (`start_image.png` may be skipped if creator says so). Then pick the pass:
+   - **First pass** (no `worked_1.md`): build from the prompt.
+   - **Fix pass** (`review_1.md` is REVISE/BLOCKED and has no answering worked file): resolve every numbered item. This pass marks the node **done**; it is not reviewed again.
+   - **Creator fix** (node already done, creator asks for a change, often in a new session): do exactly what the creator asked, keeping what the review listed under `Keep`. The node stays done. Don't widen the scope or re-review.
 2. Build only `<id>`'s deliverables in `graph.yaml` using the `kit/` motion & world primitives and exporting `EVENTS[]`.
-3. Render, then run `pipe3 check <id>`, `pipe3 inspect <id>`, and (for video clips) `pipe3 motion <id>`. Read the extracted stills and temporal strip; fix low-density motion, dead voids, or off-beat timing; re-render.
-4. Write concise `nodes/<id>/worked_<N>.md` from `templates/node/worked.md` (and `rp3 sync`). Never review your own work.
+3. Render, then run `pipe3 check <id>`, `pipe3 inspect <id>`, and (for video clips) `pipe3 motion <id>`. Read the extracted stills and temporal strip; fix low-density motion, dead voids, or off-beat timing; re-render. A fix pass or creator fix must still leave `pipe3 check` with zero FAILs.
+4. Write concise `nodes/<id>/worked_<N>.md` from `templates/node/worked.md`, naming what it answers (`review_1.md` or the creator's request), and run `rp3 sync`. Never review your own work.
 
 ### `inspect <id>` / `motion <target>`
 - `pipe3 inspect <id>`: extracts first/last/key-word frames, a 30-frame fastest-second temporal strip, a 270×480 phone thumbnail, and a UI safe-zone overlay, plus measures flicker and dead-void %.
 - `pipe3 motion <target> [--bar REF.mp4]`: runs `motion_check.py` against viral motion thresholds or a reference reel (`@speedy_devv` / `@charles.zhengg` clip), generating strips for any static stretch.
 
-### `review <id>`: visual and craft review
-Read `references/reviewing.md`. Run `pipe3 check <id>`, `pipe3 inspect <id>`, and `pipe3 motion <id>` first. Look at the stills and temporal strip, run a captionless mute-test check, compare against the locked style frame, and write `nodes/<id>/review_<N>.md` (plus `rp3 sync`). If this session wrote `<id>`'s files, recommend a fresh session or `reel-reviewer`. Escalate to the creator after 2 failed rounds on the same issue.
+### `review <id>`: the node's one visual and craft review
+Each node is reviewed **once**. If `nodes/<id>/review_1.md` (or any `review_N.md`) already exists, don't review again: say the node had its review and is done (or waits on its fix pass), and that the creator can ask for specific fixes with `work <id>`.
+
+Otherwise read `references/reviewing.md`. Run `pipe3 check <id>`, `pipe3 inspect <id>`, and `pipe3 motion <id>` first. Look at the stills and temporal strip, run a captionless mute-test check, compare against the locked style frame, and write `nodes/<id>/review_1.md` (plus `rp3 sync`). Because there is no second round, list every fix the node needs now, in priority order. If this session wrote `<id>`'s files, recommend a fresh session or `reel-reviewer`.
 
 ### `status` / `revise <what>` / `learn`
-- `status`: `rp3 status` — node table, verdicts, runnable nodes, and creator tasks.
+- `status`: `rp3 status`: node table, verdicts, runnable nodes, and creator tasks.
 - `revise <what>`: update `graph.yaml`, `film_rules.md`, or `interfaces.md`, prepend `> Plan change (<date>): <what changed>` to affected `prompt.md` files, and `pipe3 validate`.
 - `learn`: after shipping, capture retention/craft findings into `references/lessons.md` and `findings.md` with creator approval.
 
@@ -84,6 +91,7 @@ Read `references/reviewing.md`. Run `pipe3 check <id>`, `pipe3 inspect <id>`, an
 - **Every prompt stands alone.** External chats see only `prompt.md` and `Required External Context`: paste exact frame numbers from `pipe3 frames`, full `film_rules.md`, and verbatim signatures from `interfaces.md`.
 - **One owner per file.** Each node edits only its listed `outputs` in `graph.yaml`.
 - **Done means visual + measured proof.** A PASS requires passing `pipe3 check`, inspected stills and temporal strips, and motion/mute verification.
+- **One review, then done.** A node is done when `review_1` is PASS, or when the worked pass answering its REVISE/BLOCKED items lands. `rp3` refuses a second review. Creator-requested fixes after that stay done and need no review.
 - **Never fabricate.** Real objects, dates, stats, and sources require verified provenance; mark missing data `[[SOURCE NEEDED]]`. No watermarks or paid API assumptions.
 - **Don't hardcode models or effort.** Leave model selection to the creator.
 

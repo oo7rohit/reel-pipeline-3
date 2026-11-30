@@ -169,9 +169,13 @@ def state(reel, nid):
                 f"yours: nodes/{nid}/prompt.md" if node.get("executor") == "human"
                 else f"/reel-pipeline-3 work {nid}  or  rp3 pack {nid}"
             )
-    elif R < W:
+    elif R == 0:
         info["state"] = "to review"
         info["next"] = f"/reel-pipeline-3 review {nid}  or  rp3 pack {nid} --review"
+    elif W > R:
+        # One review per node: the pass that answers it (and any later creator fix) is done, never re-reviewed.
+        info["verdict"] = verdict(r[R])
+        info["state"], info["next"] = "done", "-"
     else:
         v = verdict(r[R])
         info["verdict"] = v
@@ -179,7 +183,7 @@ def state(reel, nid):
             info["state"], info["next"] = "done", "-"
         elif v == "REVISE":
             info["state"] = "fix"
-            info["next"] = f"worked_{W + 1} answers review_{R}: /reel-pipeline-3 work {nid}"
+            info["next"] = f"worked_{W + 1} answers review_{R}, then done: /reel-pipeline-3 work {nid}"
         elif v == "BLOCKED":
             info["state"], info["next"] = "blocked", f"see review_{R}.md 'For the creator'"
         else:
@@ -234,7 +238,7 @@ BOARD_STATE = {
 def board_note(s):
     W, R = s["worked"], s["review"]
     notes = {
-        "done": f"PASS in review_{R} (worked_{W})",
+        "done": f"review_{R} fixed in worked_{W}" if R and W > R else f"PASS in review_{R} (worked_{W})",
         "to review": f"worked_{W} waits for review",
         "fix": f"review_{R} REVISE -> worked_{W + 1}",
         "blocked": f"BLOCKED in review_{R}: creator decision",
@@ -264,7 +268,7 @@ def board_files(reel, nid):
     d = ndir(reel, nid)
     w, r = numbered(d, "worked"), numbered(d, "review")
     W, R = max(w, default=0), max(r, default=0)
-    report = rel(reel, r[R]) if R else rel(reel, w[W]) if W else None
+    report = rel(reel, r[R]) if R and R >= W else rel(reel, w[W]) if W else None
     stills = [rel(reel, p) for p in _collect_stills(d)[:12]]
     return report, stills
 
@@ -443,13 +447,13 @@ def cmd_pack(reel, args):
     if args.review:
         if not W:
             raise P.PipelineError(f"{nid} has no worked_N.md")
-        if R >= W:
-            raise P.PipelineError(f"worked_{W} already has review_{R}.md")
+        if R:
+            raise P.PipelineError(
+                f"{nid} already had its one review (review_{R}.md); ask for fixes with `rp3 pack {nid} --fix`"
+            )
         add(SKILL_DIR / "templates" / "review_prompt.md", "review_prompt.md", "paste first", first=True)
         add(d / "prompt.md", "prompt.md", "node contract")
         add(w[W], f"worked_{W}.md", "pass under review")
-        if R:
-            add(r[R], f"review_{R}.md", "previous review")
         for f in owned_text_files(reel, nid):
             add(f, why="deliverable")
         (dest / "pipe_check.txt").write_text(f"$ pipe3 check {nid}\n" + P.format_checks(reel.check(nid)) + "\n")
@@ -582,10 +586,13 @@ def cmd_apply(reel, args):
             if kind in kinds:
                 refused.append((p, f"duplicate {kind} file in reply"))
                 continue
-            if kind == "review" and (W == 0 or R >= W):
-                refused.append((p, "no unreviewed worked file"))
+            if kind == "review" and R:
+                refused.append((p, f"{nid} already had its one review (review_{R}.md)"))
                 continue
-            if kind == "worked" and W > R:
+            if kind == "review" and W == 0:
+                refused.append((p, "no worked file to review"))
+                continue
+            if kind == "worked" and W and not R:
                 refused.append((p, f"worked_{W}.md is still unreviewed"))
                 continue
             plan.append((f"nodes/{nid}/{kind}_{target_n}.md", content, ""))

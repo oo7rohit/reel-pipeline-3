@@ -88,5 +88,5 @@ Evidence measured across Reels #1–#6 (`findings.md`, `CLEANUP_NOTES.md`, `prod
 | 14–19 disconnected step resets | **3–5 continuous Acts** sharing **`setup.world`** (`ReelStage`, `materials.ts`, `poses.ts`, shared props) |
 | Dead cubic 2D & empty bottom thirds | **`TactileUI.tsx` + `motion2d.ts` + `camera2d.tsx` + `Stage.tsx` + `Shutter`** (springs, parallax, bevels, horizon/fog, bokeh) |
 | Frame-0 establishing shots / late claims | **Mandatory Hook rules (`hook.md`):** Frame 0 moving hero + `<KineticHook>` by `0.5 s` + `270×480` `thumb_vo0` check |
-| 5-round clerical review paralysis | **Scripted hygiene (`pipe3 check`, `pipe3 inspect`, `pipe3 motion`)** + **2-round craft review** (`reviewing.md`) |
+| 5-round clerical review paralysis | **Scripted hygiene (`pipe3 check`, `pipe3 inspect`, `pipe3 motion`)** + **one craft review per node, then done** (`reviewing.md`) |
 | Guessed audio timestamps & raw beeps | **Pure `EVENTS[]` exports (`pipe3 events`)** + real foley catalog first + F-minor `designed.py` + phrase-ducked `pipe3 mix` |

@@ -347,17 +347,50 @@ def test_end_to_end():
         run([RP3, "--reel", str(reel), "pack", "act01.hook", "--review"])
         assert (reel / "nodes" / "act01.hook" / "pack" / "00_review_prompt.md").exists()
 
+        # One review per node: review_1 REVISE -> fix -> worked_2 is done, with no second review
+        def act_state():
+            st_all = json.loads(run([RP3, "--reel", str(reel), "status", "--json"]).stdout)
+            return next(x for x in st_all if x["id"] == "act01.hook")
+
         rev_ok = Path(td) / "rev1.md"
-        rev_ok.write_text("### FILE: nodes/act01.hook/review_1.md\n```markdown\n**Verdict:** PASS\n```\n")
+        rev_ok.write_text("### FILE: nodes/act01.hook/review_1.md\n```markdown\n**Verdict:** REVISE\n\n1. **R1:** slam earlier.\n```\n")
         run([RP3, "--reel", str(reel), "apply", "act01.hook", str(rev_ok), "--write"])
-        st_json = json.loads(run([RP3, "--reel", str(reel), "status", "--json"]).stdout)
-        act_st = next(x for x in st_json if x["id"] == "act01.hook")
-        assert act_st["state"] == "done" and act_st["verdict"] == "PASS", act_st
+        act_st = act_state()
+        assert act_st["state"] == "fix" and act_st["verdict"] == "REVISE", act_st
+
+        fix_reply = Path(td) / "fix1.md"
+        fix_reply.write_text(
+            "### FILE: remotion/src/steps/Act01.tsx\n```tsx\nexport const Act01 = () => 43;\n```\n"
+            "### FILE: nodes/act01.hook/worked_2.md\n```markdown\n# worked_2\nR1 fixed.\n```\n"
+        )
+        run([RP3, "--reel", str(reel), "apply", "act01.hook", str(fix_reply), "--write"])
+        act_st = act_state()
+        assert act_st["state"] == "done" and act_st["worked"] == 2 and act_st["review"] == 1, act_st
+        board_st = json.loads((reel / "pipeline" / "status" / "act01.hook.json").read_text())
+        assert board_st["state"] == "done" and board_st["note"] == "review_1 fixed in worked_2", board_st
+        assert board_st["report"] == "nodes/act01.hook/worked_2.md", board_st
+        version_after_fix = board_st["version"]
+
+        r_pack_rev2 = run([RP3, "--reel", str(reel), "pack", "act01.hook", "--review"], check=False)
+        assert r_pack_rev2.returncode == 2 and "already had its one review" in r_pack_rev2.stderr, r_pack_rev2.stderr
 
         rev_bad = Path(td) / "rev2.md"
         rev_bad.write_text("### FILE: nodes/act01.hook/review_2.md\n```markdown\nVerdict: PASS\n```\n")
         r_rev_bad = run([RP3, "--reel", str(reel), "apply", "act01.hook", str(rev_bad), "--write"], check=False)
-        assert r_rev_bad.returncode == 1 and "no unreviewed worked file" in r_rev_bad.stdout
+        assert r_rev_bad.returncode == 1 and "already had its one review" in r_rev_bad.stdout, r_rev_bad.stdout
+        assert not (reel / "nodes" / "act01.hook" / "review_2.md").exists()
+
+        # A later creator-requested fix lands as worked_3, stays done, and bumps the board version
+        creator_fix = Path(td) / "fix2.md"
+        creator_fix.write_text(
+            "### FILE: remotion/src/steps/Act01.tsx\n```tsx\nexport const Act01 = () => 44;\n```\n"
+            "### FILE: nodes/act01.hook/worked_3.md\n```markdown\n# worked_3\nCreator asked for a warmer rim light.\n```\n"
+        )
+        run([RP3, "--reel", str(reel), "apply", "act01.hook", str(creator_fix), "--write"])
+        act_st = act_state()
+        assert act_st["state"] == "done" and act_st["worked"] == 3, act_st
+        board_st = json.loads((reel / "pipeline" / "status" / "act01.hook.json").read_text())
+        assert board_st["version"] == version_after_fix + 1 and board_st["report"] == "nodes/act01.hook/worked_3.md", board_st
 
         # Cycle detection + --help
         g_cyc = yaml.safe_load(orig_yaml)
@@ -510,7 +543,7 @@ def test_regressions_and_edge_cases():
         st_j = json.loads(run([RP3, "--reel", str(tricky_reel), "status", "--json"]).stdout)
         assert next(x for x in st_j if x["id"] == "act01.hook")["state"] == "done"
 
-        # 6. sync_board version bump when node rebuilt between syncs (worked_2 + review_2 PASS)
+        # 6. sync_board version bump when node rebuilt between syncs (creator fix worked_2 after its one review)
         tricky_g["nodes"].append({
             "id": "act02.body", "title": "Body", "executor": "ai", "kind": "remotion",
             "needs": ["act01.hook"], "prompt": "nodes/act02.body/prompt.md",
@@ -524,7 +557,6 @@ def test_regressions_and_edge_cases():
         run([RP3, "--reel", str(tricky_reel), "sync"])
         # Now rebuild act01.hook completely between syncs
         (tricky_reel / "nodes" / "act01.hook" / "worked_2.md").write_text("# w2\n")
-        (tricky_reel / "nodes" / "act01.hook" / "review_2.md").write_text("## Verdict\nPASS\n")
         run([RP3, "--reel", str(tricky_reel), "sync"])
         nxt = json.loads(run([PIPE3, "--reel", str(tricky_reel), "next", "--json"]).stdout)
         assert "act02.body" in nxt["rerun"], nxt

@@ -15,7 +15,7 @@ Or: `- None — fully self-contained.`}}
 
 > Before doing any work, check whether all items listed under `Required External Context` were provided in this conversation. If anything is missing, STOP and ask the user to supply the missing items first.
 
-Revision passes also need: the latest `nodes/{{NODE}}/review_N.md` and the current files it names.
+Fix passes also need: `nodes/{{NODE}}/review_1.md` (the node's only review; answering it marks the node done) or the creator's fix request, plus the current files it names.
 
 ---
 

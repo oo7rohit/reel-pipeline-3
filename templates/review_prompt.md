@@ -14,6 +14,8 @@ Paste with `rp3 pack <id> --review`. Reply ONLY with `### FILE: nodes/<id>/revie
 
 > If stills or automated check outputs are missing, mark the affected checks UNVERIFIED rather than guessing.
 
+> This is the node's only review. The pass that answers it marks the node done, with no second review, so list every fix the node needs now, most important first.
+
 ## Craft Checks (Judge Pixels, Not Clerical Trivia)
 1. **Automated hygiene:** `pipe3 check` + `pipe3 motion` pass (movers/sec, stillness %, dead-void %, flicker).
 2. **Mute test:** Key-word stills in sequence tell the physical story without audio or captions.
@@ -25,4 +27,4 @@ Paste with `rp3 pack <id> --review`. Reply ONLY with `### FILE: nodes/<id>/revie
 ## Verdict (write `**Verdict:** PASS`, `REVISE`, or `BLOCKED` at the top of `review_N.md`)
 - **PASS:** Automated checks clean, mute test and look-bar hold, zero claim/seam defects.
 - **REVISE:** Specific visual/motion/contract items `R1`, `R2`… (file/frame + expected fix + verify command). Keep items clear and omit trivial line-citation nitpicks.
-- **BLOCKED:** Missing upstream input or same item failed 2 rounds → escalate under `For the creator`.
+- **BLOCKED:** Missing upstream input or a plan contradiction → options and a recommendation under `For the creator`.
