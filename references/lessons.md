@@ -1,6 +1,5 @@
 # Lessons from Past Reels
-
-Distilled from Reels #1–#6 (`quartz`, `vande_bharat_v4`, `tap_and_pay`, `shazam`, `navic`, `two_generals`, `trembling`). Every rule below prevents an observed failure.
+**purpose first, smooth handoffs, one clear place to look.**
 
 ## Audience & Retention (`findings.md`)
 
@@ -8,6 +7,10 @@ Distilled from Reels #1–#6 (`quartz`, `vande_bharat_v4`, `tap_and_pay`, `shaza
 2. **Long abstract second sentences bleed 3–10 s (`Tap & Pay` −23 pts, `Shazam` −25 pts vs `Vande Bharat` −18 pts):** *Rule:* Beat 2 is a short concrete reaction or visual escalation ("Wait—Japan?") paired with a visible scale/state change.
 3. **Mid-video recaps trigger exits (`Tap & Pay` dropped 20% → 13% at 60–75 s):** *Rule:* Zero recap before bonus material; move straight from payoff to closing callback/stake.
 4. **Runtime ≤ 90 s:** `start` flags audio over 90 s before discovery starts.
+
+
+ **Purpose in the first beat, not at 15–20 s (`Shannon`):** A surprising claim in 3 s (rule 1) is not the same as a viewer knowing *what this video is for*. Shannon opened on hook text and a wall of tiles, and viewers only worked out the point (why surprise = information = compressibility) after 15–20 s. *Rule:* The opening line must say, in plain words, what the viewer will understand by the end ("By the end you'll know why a boring year compresses to 159 bytes and a surprising one doesn't"), shown in the very first frames. Write it as a one-sentence **Purpose line** in `pipeline/PLAN.md` and check frame 0–3 s against it. If a stranger can't state the purpose after 5 s with sound on, the hook failed, however punchy it is.
+
 
 ## Visual Craft & Pipeline (`reel-pipeline-2` Post-Mortem)
 

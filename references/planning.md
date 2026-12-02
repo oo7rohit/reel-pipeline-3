@@ -34,6 +34,11 @@ Avoid the v2 anti-pattern of 15 tiny 3-second nodes clearing to black. Plan arou
 
 ## 3. Seams & Continuity
 
+**Plan these first, before any visuals
+- **Purpose line:** one plain sentence at the top of `PLAN.md` saying what the viewer will understand by the end. It is spoken or shown in the first 3 s.
+- **Handoff per beat:** every beat in `graph.yaml`/`PLAN.md` states what carries over from the previous beat's last frame (same object morphing, continuous camera, shared anchor, match-cut). A beat with no carry-over is not accepted; redesign the picture or the transition. Handoffs are planned before the pictures, and a smooth handoff beats a cleverer picture.
+- **Focus map:** per beat, name the single element the eye should be on, the voice word that names it, and the cue that lands on it (highlight, ring, leader, camera push, dimming the rest). One new element per beat at most.
+
 - **Within an Act:** Continuous camera (`rig` or `<CameraHtml>`/`<Camera>`) or match-cut motion—zero unmotivated hard cuts to empty ground.
 - **Act → Act (shared `setup.world`):** Define shared pose constants in `world/poses.ts` (`POSE_HANDOFF_12`) or continuous zoom-through targets so Act N's last frame matches Act N+1's frame 1 (checked by PSNR / inspection).
 - **Blender → Blender:** `handoff_out` (`pose` + `still`) → `handoff_in`.

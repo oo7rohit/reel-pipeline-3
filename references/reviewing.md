@@ -35,6 +35,8 @@ Read every extracted PNG in `nodes/<id>/stills/inspect/` and judge:
 | **5. Timing & Event Sync** | Key visual hits land on their `wordFrame` (or 1–3 frames early), labels hold ≥24 frames, and `EVENTS[]` exports match visible contact frames. | Actions happening 10+ frames late; SFX event timestamps hard-coded instead of derived. |
 | **6. Claims & Honesty** | Rendered text and imagery obey `film_rules.md` claim limits; no watermarks, fabricated data, or leftover `[[SOURCE NEEDED]]`. | AI imagery representing a named real model/brand; unverified stats on screen. |
 | **7. Seams & Contracts** | Entry/exit frames align with `interfaces.md` and neighbouring acts (exact hand-off or planned dissolve/cut); `Lane` respects `graph.yaml` ownership. | Mid-motion freeze on an exact handoff; edited shared files outside node ownership. |
+| **8. One Focal Point** (`lessons.md` rule 14) | At every key-word still, one element is clearly the brightest/most active thing, the voice names it as it becomes the focus, and a cue (highlight, ring, leader, camera push, dimmed rest) lands on it within ~0.2 s. Focus travels old→new on screen. A first-time viewer at `270×480` would know where to look. | Several things moving or lit at once; a new element popping up away from the old focus; label or highlight lands after the voice moved on; more than one new element per beat. |
+| **9. Purpose Up Front** (`lessons.md` rule 12; opening node only) | Within the first 3 s (frames and voice) the viewer can state what the video will explain. The `PLAN.md` Purpose line is visible or spoken in plain words. | Strong hook but no stated purpose; the point only emerges after ~15 s. |
 
 ## 3. Verdict Rules (One Review, Then Done)
 
