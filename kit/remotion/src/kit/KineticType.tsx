@@ -104,6 +104,7 @@ export type CaptionChunk = {
   to: number;
   beat?: string;
   accentWord?: string;
+  words?: Array<{text: string; from: number; to: number}>;
 };
 
 export type TieredCaptionsProps = {
@@ -116,6 +117,7 @@ export type TieredCaptionsProps = {
   fontSize?: number;
   color?: string;
   accentColor?: string;
+  activeWordColor?: string;
   pillBg?: string;
 };
 
@@ -127,14 +129,15 @@ export const TieredCaptions: React.FC<TieredCaptionsProps> = ({
   fontSize = Math.max(SIZE.min, 56),
   color = C.text,
   accentColor = C.accent,
-  pillBg = 'rgba(10, 14, 22, 0.76)',
+  activeWordColor,
+  pillBg = 'rgba(10, 14, 22, 0.92)',
 }) => {
   if (!enabled) return null;
   const hidden = new Set(hideBeats);
   const cur = chunks.find((c) => fr >= c.from && fr < c.to && (!c.beat || !hidden.has(c.beat)));
   if (!cur) return null;
   const p = pop(fr, cur.from, 0.66);
-  const tokens = cur.text.split(/\s+/);
+  const tokens = cur.words ? cur.words.map((w) => w.text) : cur.text.split(/\s+/);
   const targetAccent = cur.accentWord ? normWord(cur.accentWord) : null;
 
   return (
@@ -174,10 +177,13 @@ export const TieredCaptions: React.FC<TieredCaptionsProps> = ({
           >
             {tokens.map((tok, idx) => {
               const isAcc = targetAccent !== null && normWord(tok) === targetAccent;
+              const w = cur.words?.[idx];
+              const isActive = w !== undefined && fr >= w.from && fr <= w.to;
+              const wordColor = isAcc ? accentColor : isActive && activeWordColor ? activeWordColor : color;
               return (
                 <React.Fragment key={idx}>
                   {idx > 0 ? ' ' : ''}
-                  <span style={{color: isAcc ? accentColor : color}}>{tok}</span>
+                  <span style={{color: wordColor}}>{tok}</span>
                 </React.Fragment>
               );
             })}

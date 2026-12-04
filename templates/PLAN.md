@@ -15,6 +15,13 @@
 |---|---|---|---|---|---|---|
 | {{Act 1}} | {{b01–b02}} | {{0.0–6.2}} | {{"..."}} | {{...}} | {{Three.js Stage + kinetic type}} | `act01.hook` |
 
+## Character moments
+<!-- Only if the creator turned the character on (references/character.md). Otherwise delete this section. -->
+
+| Act | Words | VO frames | Why no picture serves this | Pose · expression |
+|---|---|---|---|---|
+| {{act01}} | {{"..."}} | {{from–to}} | {{...}} | {{wait · serious}} |
+
 ## Nodes & Order
 
 | # | Node | Kind | What | Needs | Route |

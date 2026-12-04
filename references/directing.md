@@ -42,6 +42,8 @@ Never commit 1,500+ frames to an unverified visual look or static pacing:
 
 ## 5. Optional Presenter (`face-on`) + CG Compositing
 
+(For the drawn channel character rather than a filmed person, see `character.md`.)
+
 When the reel features the creator filmed on camera (talking-head hook, studio window backdrop, or 3D/UI elements behind/around the presenter), plan the composite during `discover`/`plan` instead of trying to rescue phone footage in `assembly`:
 
 - **Plan framing before filming:** A tight chest-up crop leaves only ~20% headroom above the skull, where tiny UI/3D mechanisms fail the mute test at phone size (`270×480`). Ask for a wider torso/waist shot with dedicated stage space, or cut full-frame to the mechanism while the voiceover continues.

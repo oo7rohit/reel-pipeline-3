@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build beats.json (word timings grouped into beats) and vo_full.wav from the delivered voiceover.
 
-    pipe3 beats --list     recognise words with whisper-cli
+    pipe3 beats --list     recognise words with whisper-cli + forced alignment
+    pipe3 beats --realign  re-align existing words with CTC forced alignment (MMS_FA)
     pipe3 beats            build assets/vo/beats.json and assets/vo/vo_full.wav from beat_map.yaml
 """
 import argparse
@@ -12,8 +13,10 @@ import re
 import subprocess
 import sys
 import tempfile
+import wave
 from pathlib import Path
 
+import numpy as np
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -47,6 +50,106 @@ def _require_tool(name):
     return exe
 
 
+def _ensure_ssl_certs():
+    if "SSL_CERT_FILE" not in os.environ:
+        pem = Path("/etc/ssl/cert.pem")
+        if pem.is_file():
+            os.environ["SSL_CERT_FILE"] = str(pem)
+
+
+def _word_to_fa_tokens(word):
+    """Expand a display word (including digits/%/hyphens) into lowercase MMS_FA tokens."""
+    s = str(word).lower().replace("%", " percent ")
+    try:
+        from num2words import num2words
+    except ImportError:
+        num2words = None
+    if num2words is not None:
+        def _repl_num(m):
+            try:
+                return " " + num2words(m.group(0)).replace("-", " ").replace(",", " ") + " "
+            except Exception:
+                return " " + m.group(0) + " "
+        s = re.sub(r"\d+(?:\.\d+)?", _repl_num, s)
+    s = re.sub(r"[-–—/]+", " ", s)
+    parts = []
+    for p in s.split():
+        p = re.sub(r"[^a-z']", "", p).strip("'")
+        if p:
+            parts.append(p)
+    return parts or ["*"]
+
+
+def align_words_mms_fa(audio, words):
+    """Force-align existing word list against audio using torchaudio MMS_FA."""
+    if not words:
+        return words
+    _ensure_ssl_certs()
+    try:
+        import torch
+        import torchaudio
+    except ImportError as e:
+        raise SystemExit(f"forced alignment requires torch and torchaudio: {e}")
+
+    ff = _require_tool("ffmpeg")
+    groups = [_word_to_fa_tokens(w["w"]) for w in words]
+    flat_tokens = [t for g in groups for t in g]
+
+    with tempfile.TemporaryDirectory() as td:
+        wav = Path(td) / "align_16k.wav"
+        r = run([ff, "-v", "error", "-y", "-i", str(audio), "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", str(wav)])
+        if r.returncode:
+            raise SystemExit(f"ffmpeg could not read {audio}: {r.stderr.strip() or f'exit {r.returncode}'}")
+        with wave.open(str(wav), "rb") as wf:
+            raw = wf.readframes(wf.getnframes())
+    if not raw:
+        raise SystemExit(f"empty audio stream in {audio}")
+
+    samples = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+    waveform = torch.from_numpy(samples).unsqueeze(0)
+
+    try:
+        bundle = torchaudio.pipelines.MMS_FA
+        model = bundle.get_model()
+        tokenizer = bundle.get_tokenizer()
+        aligner = bundle.get_aligner()
+        with torch.inference_mode():
+            emission, _ = model(waveform)
+            token_spans = aligner(emission[0], tokenizer(flat_tokens))
+    except Exception as e:
+        raise SystemExit(f"MMS_FA forced alignment failed: {e}")
+
+    ratio = waveform.size(1) / emission.size(1) / bundle.sample_rate
+    out = []
+    k = 0
+    prev_start = 0.0
+    for w, g in zip(words, groups):
+        sub = token_spans[k : k + len(g)]
+        k += len(g)
+        s = round(max(prev_start, sub[0][0].start * ratio), 3)
+        e = round(max(s, sub[-1][-1].end * ratio), 3)
+        prev_start = s
+        nw = dict(w)
+        nw["start"] = s
+        nw["end"] = e
+        out.append(nw)
+    return out
+
+
+def _aligner_mode(cfg):
+    return str(cfg.get("aligner") or "mms_fa").strip().lower()
+
+
+def _align_and_save(cfg, audio, words_path):
+    words = load_words(words_path, raw=True)
+    words = align_words_mms_fa(audio, words)
+    data = json.loads(words_path.read_text())
+    data["aligned"] = "mms_fa"
+    data["words"] = words
+    words_path.write_text(json.dumps(data, indent=2, ensure_ascii=False))
+    return words
+
+
 def recognise(cfg, root, audio, words_path):
     exe = tool("whisper-cli")
     if not exe:
@@ -61,7 +164,7 @@ def recognise(cfg, root, audio, words_path):
     prompt = ""
     sp = cfg.get("script")
     if sp and (root / sp).exists():
-        prompt = " ".join((root / sp).read_text().split())[:600]
+        prompt = " ".join((root / sp).read_text().split())[:900]
     with tempfile.TemporaryDirectory() as td:
         wav = Path(td) / "in.wav"
         r = run([ff, "-v", "error", "-y", "-i", str(audio), "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", str(wav)])
@@ -74,14 +177,20 @@ def recognise(cfg, root, audio, words_path):
         r = run(cmd)
         if r.returncode or not words_path.exists():
             raise SystemExit(f"whisper-cli failed: {r.stderr[-800:]}")
-    print(f"recognised words → {words_path.relative_to(root)}")
+    if _aligner_mode(cfg) not in ("none", "whisper", "off", "false"):
+        _align_and_save(cfg, audio, words_path)
+        print(f"recognised & aligned words → {words_path.relative_to(root)}")
+    else:
+        print(f"recognised words → {words_path.relative_to(root)}")
 
 
-def load_words(words_path):
+def load_words(words_path, raw=False):
     try:
         data = json.loads(words_path.read_text())
     except ValueError as e:
         raise SystemExit(f"error: invalid JSON in {words_path}: {e}")
+    if not raw and isinstance(data.get("words"), list):
+        return [dict(w) for w in data["words"]]
     words = []
     for seg in data["transcription"]:
         for tok in seg["tokens"]:
@@ -93,7 +202,8 @@ def load_words(words_path):
                 words.append({"w": text.strip(), "start": start, "end": end})
             else:
                 words[-1]["w"] += text
-                words[-1]["end"] = max(words[-1]["end"], end)
+                if re.search(r"\w", text):
+                    words[-1]["end"] = max(words[-1]["end"], end)
     return words
 
 
@@ -206,11 +316,23 @@ def retime(words, fixes):
     return moved
 
 
-def build(root, cfg):
-    audio = one(opt(cfg,"audio", "assets/vo/vo_source.*"), root, "voiceover")
-    words_path = root / opt(cfg,"words", "assets/vo/whisper_words.json")
+def _ensure_words(root, cfg, realign=False):
+    audio = one(opt(cfg, "audio", "assets/vo/vo_source.*"), root, "voiceover")
+    words_path = root / opt(cfg, "words", "assets/vo/whisper_words.json")
     if not words_path.exists():
         recognise(cfg, root, audio, words_path)
+    elif realign:
+        words = align_words_mms_fa(audio, load_words(words_path))
+        data = json.loads(words_path.read_text())
+        data["aligned"] = "mms_fa"
+        data["words"] = words
+        words_path.write_text(json.dumps(data, indent=2, ensure_ascii=False))
+        print(f"realigned words → {words_path.relative_to(root)}")
+    return audio, words_path
+
+
+def build(root, cfg, realign=False):
+    audio, words_path = _ensure_words(root, cfg, realign=realign)
     words = apply_fixes(load_words(words_path), cfg.get("caption_fixes"))
     if cfg.get("snap_onsets"):
         for w, a, b in snap_onsets(audio, words):
@@ -303,11 +425,8 @@ def build(root, cfg):
     print(f"wrote {out.relative_to(root)} and {out_wav.relative_to(root)}")
 
 
-def list_words(root, cfg):
-    audio = one(opt(cfg,"audio", "assets/vo/vo_source.*"), root, "voiceover")
-    words_path = root / opt(cfg,"words", "assets/vo/whisper_words.json")
-    if not words_path.exists():
-        recognise(cfg, root, audio, words_path)
+def list_words(root, cfg, realign=False):
+    _, words_path = _ensure_words(root, cfg, realign=realign)
     words = apply_fixes(load_words(words_path), cfg.get("caption_fixes"))
     for i, w in enumerate(words):
         print(f"{i:4}  {w['start']:7.2f}–{w['end']:7.2f}  {w['w']}" + (f"   (heard {w['spoken']!r})" if "spoken" in w else ""))
@@ -318,6 +437,7 @@ def main(argv=None):
     ap.add_argument("--reel")
     ap.add_argument("--map", default="pipeline/beat_map.yaml")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--realign", action="store_true", help="re-align existing words with CTC forced alignment (MMS_FA)")
     a = ap.parse_args(argv)
     try:
         root = find_reel(a.reel)
@@ -326,7 +446,7 @@ def main(argv=None):
         raise SystemExit(str(e))
     if not isinstance(cfg, dict):
         raise SystemExit(f"{a.map} must be a YAML mapping")
-    (list_words if a.list else build)(root, cfg)
+    (list_words if a.list else build)(root, cfg, realign=a.realign)
 
 
 if __name__ == "__main__":

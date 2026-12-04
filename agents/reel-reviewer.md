@@ -14,7 +14,6 @@ Each node gets exactly one review. If `nodes/<id>/review_N.md` already exists, s
 2. Run automated hygiene first from the reel folder:
    - `pipe3 check <id>`
    - `pipe3 inspect <id>` (creates key-word frames, fastest-1s temporal strip, phone thumbnail, safe-zone overlay, flicker & dead-void measurements in `nodes/<id>/stills/inspect/`)
-   - `pipe3 motion <id>` (for rendered video clips: measures movers/sec, stillness %, 2s change, dead-void %)
 3. Look at every PNG in `nodes/<id>/stills/inspect/` (`read_file`). Never rubber-stamp without viewing the pixels.
 4. Perform the **mute test** on the stills and evaluate **visual density**, **look-bar match** (against the approved style frame / anchor), **motion weight**, and **claim/safe-zone compliance**.
 5. Write `nodes/<id>/review_N.md` from `$SKILL/templates/node/review.md` and run `rp3 sync`.

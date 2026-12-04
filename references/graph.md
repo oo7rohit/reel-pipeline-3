@@ -13,7 +13,6 @@ handles: 15
 beats_file: assets/vo/beats.json
 style_tokens: shared/style_tokens.json
 style_pack: tactile-ui                  # tactile-ui | luminous-3d | realistic-3d | editorial-collage | handmade-2d | custom
-reference_bar: assets/reference/bar.mp4 # optional benchmark reel for `pipe3 motion`
 blender_defaults:
   scene_script: blender/scene.py
   render: {engine: eevee, samples: 24, view_transform: AgX, shadows: true, raytracing: true}
@@ -71,7 +70,7 @@ Run from the reel root (or pass `--reel DIR`).
 | Command | Purpose |
 |---|---|
 | `pipe3 init DIR --title T` | Initialize v3 folder structure, starter `graph.yaml`, `beat_map.yaml`, `style_tokens.json`, checklists |
-| `pipe3 beats [--list]` | Transcribe VO (`whisper-cli`) or build `beats.json` + `vo_full.wav` |
+| `pipe3 beats [--list] [--realign]` | Transcribe VO (`whisper-cli`) + align words (`MMS_FA`), or build `beats.json` + `vo_full.wav` |
 | `pipe3 frames ID\|BEAT` | Print exact scene frame numbers (clip length, offset, every word frame) |
 | `pipe3 validate` | Validate `graph.yaml`, outputs, and cycles |
 | `pipe3 status [--json]` | Show effective graph state (`ready`, `your turn`, `blocked`, `stale`, `done`, …) |
@@ -83,7 +82,6 @@ Run from the reel root (or pass `--reel DIR`).
 | `pipe3 approve ID [--note TEXT]` | Approve a human gate or output node as `done` |
 | `pipe3 reset ID [--down]` | Reset node `ID` (and optionally its descendants) to `pending` |
 | `pipe3 inspect ID [--keyframes F1,F2,...]` | Extract start/end/key-word stills, 30-frame temporal motion strip, 270×480 phone thumb, safe-zone overlay, YAVG flicker & dead-void % into `nodes/ID/stills/inspect/` |
-| `pipe3 motion TARGET [--bar REF.mp4] [--void-max 0.45]` | Audit rendered clip/node/export with `motion_check.py` (movers/sec, still %, 2s delta, dead-void %, and flagged second strips) |
 | `pipe3 board OUT.png [--title T] IMG1\|lbl1 ...` | Build labeled contact board for style frames or key-frame beat sheets |
 | `pipe3 events` | Collect `EVENTS` from `remotion/src/steps/*.events.ts` into `out/audio/events.json` |
 | `pipe3 mix [--cue assets/sfx/cue_sheet.yaml]` | Mix `vo_full.wav`, `bed.wav`, and event-synced SFX with pan + phrase-merged ducking into −14 LUFS `out/audio/mix_master.wav` |

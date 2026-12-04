@@ -11,6 +11,7 @@ and templates/kinds/<kind>.md into section 9. Must stand alone for external chat
 - `reports/style_frames/{{CHOSEN}}.png` — the locked visual style frame (match its lighting, contrast, material density, and palette roles)
 - `remotion/src/world/index.ts` — shared world components and poses (made by `setup.world`; import, don't edit)
 - `nodes/{{NODE}}/start_image.png` — optional reference still (reply "skip" if none)
+- Reference frames for this node's mechanics from `pipeline/REFERENCE_MAP.md` (`assets/reference/...`). Copy each mapped mechanic as it appears in the reference, adapting only colour and type to the locked style.
 Or: `- None — fully self-contained.`}}
 
 > Before doing any work, check whether all items listed under `Required External Context` were provided in this conversation. If anything is missing, STOP and ask the user to supply the missing items first.
@@ -37,7 +38,7 @@ Write complete files. Create or edit nothing outside this table.
 
 ## 3. Where you are running
 
-- **With repo & shell (Claude Code):** Implement, render, run `pipe3 check {{NODE}}`, `pipe3 inspect {{NODE}}`, and `pipe3 motion {{NODE}}` (if video), inspect the PNG stills and temporal strip, fix visual/kinetic flaws, and re-render.
+- **With repo & shell (Claude Code):** Implement, render, run `pipe3 check {{NODE}}`, `pipe3 inspect {{NODE}}`, inspect the PNG stills and temporal strip, fix visual/kinetic flaws, and re-render.
 - **In an external chat:** Output complete runnable files under `### FILE: <path>` headings. Leave `Tested` as `not run`; never invent render outputs.
 
 ## 4. The film (rules pasted in full)
@@ -99,7 +100,7 @@ Write complete files. Create or edit nothing outside this table.
 
 - [ ] `pipe3 check {{NODE}}` passes (`0` FAILs).
 - [ ] `pipe3 inspect {{NODE}}` stills and 30-frame temporal strip show full-bleed depth, crisp look-bar match against `reports/style_frames/`, and zero clipped labels.
-- [ ] `pipe3 motion {{NODE}}` confirms dense multi-part movement (no dead stretch > 1.2 s, dead-void ≤ 45%, zero unexplained flicker).
+- [ ] Stills and temporal strip show one clear focal point, a calm background, and zero unexplained flicker.
 - [ ] Mute test reads cleanly across every key-word still; `EVENTS[]` match visible contacts.
 
 ## 12. How to verify
@@ -108,7 +109,6 @@ Write complete files. Create or edit nothing outside this table.
 {{render command}}
 pipe3 check {{NODE}}
 pipe3 inspect {{NODE}}
-pipe3 motion {{NODE}}
 ```
 
 ---

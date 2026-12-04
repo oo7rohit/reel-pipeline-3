@@ -96,3 +96,83 @@ export function clipFrames(beats: string[]): number {
   if (!beats.length) throw new Error('clipFrames: empty beat list');
   return stepWindow(beats[0], beats[beats.length - 1]).durationInFrames;
 }
+
+export type DerivedCaptionWord = {
+  text: string;
+  from: number;
+  to: number;
+};
+
+export type DerivedCaptionChunk = {
+  text: string;
+  from: number;
+  to: number;
+  beat: string;
+  words: DerivedCaptionWord[];
+};
+
+export type CaptionChunkOptions = {
+  maxChars?: number;
+  maxWords?: number;
+  /** Silence gap (frames) that forces a chunk split and clears the pill. */
+  pauseGapFrames?: number;
+  /** Frames to hold the pill after the last word before clearing into a pause. */
+  tailFrames?: number;
+};
+
+/** Build 2-4 word sense-unit caption chunks directly from aligned beats.json word timings. */
+export function captionChunksFromBeats(
+  beatIds: string[] = orderedBeatIds,
+  {maxChars = 24, maxWords = 4, pauseGapFrames = 12, tailFrames = 6}: CaptionChunkOptions = {},
+): DerivedCaptionChunk[] {
+  type WordItem = WordTiming & {frame: number; endFrame: number; beat: string};
+  const allWords: WordItem[] = [];
+  for (const id of beatIds) {
+    allWords.push(...wordsOfBeat(id));
+  }
+  if (!allWords.length) return [];
+
+  const groups: WordItem[][] = [];
+  let cur: WordItem[] = [];
+  const flush = () => {
+    if (cur.length) {
+      groups.push(cur);
+      cur = [];
+    }
+  };
+
+  for (let i = 0; i < allWords.length; i++) {
+    const w = allWords[i];
+    if (cur.length) {
+      const prev = cur[cur.length - 1];
+      const nextText = `${cur.map((x) => x.w).join(' ')} ${w.w}`;
+      const gap = w.frame - prev.endFrame;
+      const beatChanged = w.beat !== prev.beat;
+      const prevPunct = /[.!?;:]$/.test(prev.w) || (/,$/ .test(prev.w) && cur.length >= 2);
+      if (beatChanged || gap >= pauseGapFrames || prevPunct || cur.length >= maxWords || nextText.length > maxChars) {
+        flush();
+      }
+    }
+    cur.push(w);
+  }
+  flush();
+
+  return groups.map((ws, idx) => {
+    const next = groups[idx + 1];
+    const from = ws[0].frame;
+    const rawEnd = Math.max(from + 1, ws[ws.length - 1].endFrame);
+    const sameBeatNext = next && next[0].beat === ws[0].beat;
+    const gapToNext = next ? next[0].frame - rawEnd : pauseGapFrames;
+    const to =
+      next && (sameBeatNext || gapToNext < pauseGapFrames) && gapToNext < pauseGapFrames
+        ? Math.max(rawEnd, next[0].frame)
+        : Math.min(next ? next[0].frame : rawEnd + tailFrames, rawEnd + tailFrames);
+    return {
+      text: ws.map((w) => w.w).join(' '),
+      from,
+      to: Math.max(from + 1, to),
+      beat: ws[0].beat,
+      words: ws.map((w) => ({text: w.w, from: w.frame, to: Math.max(w.frame + 1, w.endFrame)})),
+    };
+  });
+}

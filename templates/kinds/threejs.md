@@ -12,5 +12,5 @@ Build `remotion/src/steps/{{ACT}}.tsx` (+ `{{ACT}}.scene.ts` if large), `remotio
 - **Render & Inspect:**
   ```sh
   npx remotion render src/index.ts {{ACT}}Preview ../renders/three/{{act}}.mov --codec=prores --prores-profile=hq
-  pipe3 check {{NODE}} && pipe3 inspect {{NODE}} && pipe3 motion {{NODE}}
+  pipe3 check {{NODE}} && pipe3 inspect {{NODE}}
   ```

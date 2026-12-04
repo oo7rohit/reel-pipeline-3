@@ -55,9 +55,11 @@ When building 3D in Three.js (`Stage.tsx` + `Shutter`), avoid the "flat glowing 
   2. **Assembly / narration captions:** concise sense units (2–4 words, <= 24 chars), high-contrast legibility (`6 px` backdrop stroke or soft pill scrim), centered in `y 1290–1470`—**automatically suppressed** on beats where scene kinetic type already carries the narration (`hideBeats`).
 - **Reading hygiene:** Hold newly introduced labels >= 24 frames (0.8 s). Clear outgoing text cleanly before incoming text overlaps it. Never set UI text below `30 px` at `1080` width.
 
-## 5. Motion Density Bar (Zero Dead Stretches)
+## 5. Motion Serves the Focus (No Density Quota)
 
-Every second of the film must justify holding the viewer's eyes:
+There is no motion-density score. Keep the stage calm and let motion go where the eye should go:
 - **Every beat triggers on its key word** (or 1–3 frames before for anticipation).
-- **No static holds > 1.2 s** while the narrator explains: if a concept takes 3 seconds to say, stage 2–3 visual sub-beats (zoom push, part highlight, value count-up, secondary ripple, or camera parallax orbit).
-- Verify with `pipe3 motion` (`motion_check.py`) to confirm multi-element motion density and < 20% dead-void frames.
+- **While the narrator explains, move the thing being explained** (zoom push, part highlight, value count-up, one secondary ripple), not the background.
+- **Backgrounds stay sparse:** a few faint shafts, a few small slow embers or bokeh dots, no large drifting particles, no pulsing glows, no stage camera push unless a beat calls for it. If a still frame looks busy at `270×480`, remove background motion first.
+- A still hold is fine when the voice carries the beat. Never add movement only to avoid a quiet second.
+

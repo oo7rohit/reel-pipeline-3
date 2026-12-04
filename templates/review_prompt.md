@@ -8,7 +8,7 @@ Paste with `rp3 pack <id> --review`. Reply ONLY with `### FILE: nodes/<id>/revie
 - `nodes/<id>/prompt.md`
 - `nodes/<id>/worked_N.md`
 - Deliverable source files for `<id>`
-- `pipe3 check <id>` and `pipe3 motion <id>` text outputs
+- `pipe3 check <id>` text output
 - Stills from `nodes/<id>/stills/inspect/` (keyframes, 30-frame temporal strip, 270×480 phone thumb, safe-zone overlay)
 - `reports/style_frames/` locked style frame (if visual node)
 
@@ -17,7 +17,7 @@ Paste with `rp3 pack <id> --review`. Reply ONLY with `### FILE: nodes/<id>/revie
 > This is the node's only review. The pass that answers it marks the node done, with no second review, so list every fix the node needs now, most important first.
 
 ## Craft Checks (Judge Pixels, Not Clerical Trivia)
-1. **Automated hygiene:** `pipe3 check` + `pipe3 motion` pass (movers/sec, stillness %, dead-void %, flicker).
+1. **Automated hygiene:** `pipe3 check` + `pipe3 inspect` pass (flicker, safe zones).
 2. **Mute test:** Key-word stills in sequence tell the physical story without audio or captions.
 3. **Look-bar match:** Lighting, materials, depth, palette roles, and typography match the locked style frame.
 4. **Full-bleed & safe zones:** World fills 100% of 1080×1920 (no dead bottom third); focal text/labels stay clear of top `<220`, bottom `>1500`, right rail `x>930 y>1080`, captions `1290–1470`.

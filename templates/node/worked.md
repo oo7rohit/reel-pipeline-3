@@ -27,7 +27,6 @@ Cut frame (if crossing beat boundary): {{VO frame & scene frame / none}}
 ## Automated Checks & Inspection
 - `pipe3 check {{NODE}}`: {{PASS / not run}}
 - `pipe3 inspect {{NODE}}`: {{stills path, flicker/void readout / not run}}
-- `pipe3 motion {{NODE}}`: {{movers median, still %, void % / not run / N/A}}
 
 ## Open
 - {{any [[SOURCE NEEDED]], intentional deviation, or creator question; or "none"}}

@@ -1,6 +1,6 @@
 # Making a reel with reel-pipeline-3
 
-`reel-pipeline-3` upgrades the hybrid node workflow of v2 with the visual directing, style-locking, physics-driven motion kit, automated motion-density audits, and event-synced sound used by top code-animation creators (`@speedy_devv` and `@charles.zhengg`).
+`reel-pipeline-3` upgrades the hybrid node workflow of v2 with the visual directing, style-locking, physics-driven motion kit, and event-synced sound used by top code-animation creators (`@speedy_devv` and `@charles.zhengg`).
 
 ## Setup (one-time)
 
@@ -12,7 +12,14 @@
    ```
    `pipe3` builds its Python `.venv` automatically on first run (or run `scripts/setup.sh`).
 2. Optional fresh reviewer agent: link `agents/reel-reviewer.md` into your agent directory.
-3. Optional reference benchmark: drop any `@speedy_devv` or `@charles.zhengg` MP4 into `assets/reference/bar.mp4` so `pipe3 motion <video> --bar assets/reference/bar.mp4` measures your reel's motion density directly against it.
+
+## Optional: the channel character
+
+Add "with the character" to your request at any stage (`start`, `discover`, `plan`, or `revise`). Without it, the pipeline never uses it.
+
+- `discover` proposes up to 3 short moments with the reason for each, and you approve them.
+- The character comes from `characters/mascot/`; edit it there. Each reel takes its own copy.
+- Rules, budget and code: `references/character.md`.
 
 ## End-to-end flow
 
@@ -27,9 +34,9 @@
 5. **Work & Pack** — Build nodes in Claude Code (`/reel-pipeline-3 work <id>`) or pack for an external chat (`rp3 pack <id>` → `rp3 apply <id> reply.md --write`).
    - Hero 3D scenes, `setup.world`, dense Remotion motion, and `assembly` work best in Claude Code because visual quality comes from rendering stills and iterating.
    - Isolated utilities, dataviz, or Manim insets can run cleanly in external chats.
-6. **Inspect & Motion-Check** — Run `pipe3 inspect <id>` and `pipe3 motion <id>` anytime to extract key-word frames, a 30-frame temporal motion strip, safe-zone overlays, dead-void metrics, and flicker scans in one command.
+6. **Inspect** — Run `pipe3 inspect <id>` anytime to extract key-word frames, a 30-frame temporal strip, safe-zone overlays, and flicker scans in one command.
 7. **Review** — `/reel-pipeline-3 review <id>` (in a fresh session or `reel-reviewer`)
    Focuses on mute-test comprehension, visual density, look-bar match, and motion weight. Each node gets **one review**; the fix pass that answers it (`/reel-pipeline-3 work <id>`) marks the node done.
    Later tweaks: ask for them directly in any session (`/reel-pipeline-3 work <id>` plus what to change). They land as the next `worked_N.md` and the node stays done.
-8. **Assembly & Mix** — Renders `Master`, binds SFX automatically to every act's exported `EVENTS[]` via `pipe3 mix` (`mix_audio.py`), runs full-film `pipe3 motion` + QA, and exports `-14 LUFS` H.264 for Instagram Reels.
+8. **Assembly & Mix** — Renders `Master`, binds SFX automatically to every act's exported `EVENTS[]` via `pipe3 mix` (`mix_audio.py`), runs QA, and exports `-14 LUFS` H.264 for Instagram Reels.
 9. **Learn** — `/reel-pipeline-3 learn` captures analytics and production lessons into `references/lessons.md`.

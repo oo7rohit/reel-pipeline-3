@@ -2,7 +2,7 @@
 
 **Verdict:** {{PASS / REVISE / BLOCKED}}
 **Reviewed in:** {{Claude Code (fresh / reel-reviewer) / external chat}} · **Date:** {{YYYY-MM-DD}}
-**Evidence inspected:** {{pipe3 check, pipe3 inspect stills, pipe3 motion report, style frame comparison}}
+**Evidence inspected:** {{pipe3 check, pipe3 inspect stills, style frame comparison}}
 
 > The node's only review. The pass that answers it marks the node done; there is no second review.
 
@@ -10,7 +10,6 @@
 | Check | Result | Summary |
 |---|---|---|
 | `pipe3 check {{NODE}}` | {{PASS/FAIL/UNVERIFIED}} | {{…}} |
-| `pipe3 motion {{NODE}}` | {{PASS/FAIL/UNVERIFIED/N/A}} | {{movers/sec, still %, dead-void %, flicker}} |
 | Typecheck / Lane | {{PASS/FAIL/UNVERIFIED}} | {{…}} |
 
 ## Craft & Visual Review

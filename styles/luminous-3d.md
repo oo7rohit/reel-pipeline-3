@@ -19,4 +19,4 @@ Suited to invisible systems, physics, networks, microchips, signal processing, a
 
 - Glowing shapes floating over empty dark ground with a blank bottom third (`y 1260–1920`).
 - Bare `BoxGeometry`/`SphereGeometry` primitives without bevels, detail, or environment reflections.
-- Constant slow drift without event-locked mechanical beats (`<= 2` movers/sec in `pipe3 motion`).
+- Constant slow drift without event-locked mechanical beats. Also avoid busy backgrounds: keep shafts faint, embers and bokeh few and small, with no big drifting motes or pulsing glows.

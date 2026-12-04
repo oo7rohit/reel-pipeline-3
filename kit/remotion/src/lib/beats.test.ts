@@ -5,6 +5,7 @@ import {
   TOTAL_FRAMES,
   beatEnd,
   beatStart,
+  captionChunksFromBeats,
   clipFrames,
   roundHalfUp,
   secToFrame,
@@ -30,6 +31,10 @@ assert.equal(wordFrame('b01', words[0].w), words[0].frame);
 const win = stepWindow('b01', 'b01');
 assert.equal(win.from, beatStart('b01') - HANDLE);
 assert.equal(win.durationInFrames, clipFrames(['b01']));
+
+const derivedChunks = captionChunksFromBeats(['b01']);
+assert.ok(derivedChunks.length >= 1 && derivedChunks[0].words.length >= 1);
+assert.ok(derivedChunks.every((c) => c.from < c.to && c.text.length <= 28));
 
 assert.ok(C.bg.startsWith('#') && C.accent.startsWith('#'));
 assert.ok(SIZE.min >= 30 && SAFE.y0 < SAFE.y1 && FONT.headline >= 600);

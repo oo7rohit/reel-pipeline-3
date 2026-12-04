@@ -48,9 +48,8 @@ Grounded in the `cstack` skills (`animated-video`, `video-edit`, `video-script`)
    - Visual acts export `EVENTS[]` directly from their animation constants (`wordFrame`, `arrive(m)`), keeping `*.events.ts` free of React/Three/DOM imports (`pipe3 events`).
    - Real foley recordings come first (`kit/audio/sfx/` + free CC0 libraries); musical-key DSP synthesis (`kit/audio/designed.py` in F minor + `dsp.cue()`) fills sci-fi/data cues.
    - `mix_audio.py` (`pipe3 mix`) preserves vocal LRA dynamics, stereo-pans SFX via `event.x`, avoids back-to-back identical hits via `variants` / `pitch_var`, applies phrase-merged VO ducking (`0.45 s` merge gap so the music bed breathes between sentences instead of pumping between syllables), and hits **−14.0 LUFS** (`<= −1.5 dBTP`).
-6. **Quantitative motion bar (`motion_check.py --bar`) & mute test:**
+6. **Stills inspection & mute test:**
    - Instead of eyeballing single stills, `pipe3 inspect` extracts a 30-frame consecutive temporal strip (`sheet_temporal_1s.png`), `270×480` phone thumb, safe-zone overlay, YAVG flicker jumps, and dead-void %.
-   - `pipe3 motion [--bar REF.mp4]` counts separate moving components per second, near-still seconds %, 2-second image correlation delta, and dead-void %, generating frame strips for every dead stretch.
 7. **Optional presenter (`face-on`) + CG compositing rules (`cstack/animated-video/references/compositing.md`):**
    - When a reel combines a filmed presenter with 3D/2D worlds (talking-head hook, window backdrop, or AR overlays behind the speaker), plan the camera framing **before** filming (avoid tight chest-up crops that leave only a thin band above the head—ask for a wider shot or switch to full-frame cutaways).
    - Match directional lighting and add colored CG rim/wrap spill onto hair and shoulders; **lift CG blacks** to match the camera plate's measured black floor (crushed `2–4/255` CG blacks against a `~43/255` footage black immediately read as fake green-screen).
@@ -75,7 +74,7 @@ Evidence measured across Reels #1–#6 (`findings.md`, `CLEANUP_NOTES.md`, `prod
 3. **12–19 step fragmentation:** `NavIC` split a 99 s reel into **19 steps** across 18+ nodes (`S01`–`S19`, constantly hopping across Remotion, Manim, Manim 3D, and Blender); `Trembling` split into **14 steps** across 13 nodes; `Shazam` had **13 steps** / 17 nodes. Each isolated step reset visual context and encouraged hard cuts back to empty backgrounds instead of continuous camera journeys inside one world.
 4. **5-round clerical review paralysis (`trembling/nodes/s03.threejs`):** `review_1.md` through `review_5.md` burned five full sessions auditing whether `S03.tsx` cited line `58–71` vs `59–73`, whether RGB matrix conversion yielded `37.41 dB` (BT.601) vs `36.33 dB` (BT.709) PSNR, and whether a bezel touched `y 1260` on frame 107 vs 108—while **explicitly accepting** a flat bottom third, linear camera segment 1, and absent DOF/motes. Meanwhile, `navic/reports/qa.md` uncovered right-rail caption overlaps (`x 1000..1012 > 930`), 0-frame Whisper word overlaps, and un-checked label sync only at final assembly.
 5. **Pre-animation sound guessing & all-synthetic SFX:** `setup.sound` guessed cue timestamps from `PLAN.md` before scenes existed (`vande_bharat_v4` `sfx03` peaked ~1 s before/after the visual pass depending on edit cuts; `sfx15` had no file on disk), and `trembling` synthesized every cue as DSP tones without prioritizing real foley samples or exporting `EVENTS[]` from animation code.
-6. **No 2.5D UI/signal kit or motion-density gate:** `v2` had no `<CameraHtml>`, `<StudioBackdrop>`, `<GlassCard>`, `<DeviceFrame>`, or `<SignalPath>` primitives and no `motion_check.py`, allowing low-density static holds and bare slides to pass review.
+6. **No 2.5D UI/signal kit:** `v2` had no `<CameraHtml>`, `<StudioBackdrop>`, `<GlassCard>`, `<DeviceFrame>`, or `<SignalPath>` primitives allowing bare slides to pass review.
 
 ---
 
@@ -88,5 +87,5 @@ Evidence measured across Reels #1–#6 (`findings.md`, `CLEANUP_NOTES.md`, `prod
 | 14–19 disconnected step resets | **3–5 continuous Acts** sharing **`setup.world`** (`ReelStage`, `materials.ts`, `poses.ts`, shared props) |
 | Dead cubic 2D & empty bottom thirds | **`TactileUI.tsx` + `motion2d.ts` + `camera2d.tsx` + `Stage.tsx` + `Shutter`** (springs, parallax, bevels, horizon/fog, bokeh) |
 | Frame-0 establishing shots / late claims | **Mandatory Hook rules (`hook.md`):** Frame 0 moving hero + `<KineticHook>` by `0.5 s` + `270×480` `thumb_vo0` check |
-| 5-round clerical review paralysis | **Scripted hygiene (`pipe3 check`, `pipe3 inspect`, `pipe3 motion`)** + **one craft review per node, then done** (`reviewing.md`) |
+| 5-round clerical review paralysis | **Scripted hygiene (`pipe3 check`, `pipe3 inspect`)** + **one craft review per node, then done** (`reviewing.md`) |
 | Guessed audio timestamps & raw beeps | **Pure `EVENTS[]` exports (`pipe3 events`)** + real foley catalog first + F-minor `designed.py` + phrase-ducked `pipe3 mix` |

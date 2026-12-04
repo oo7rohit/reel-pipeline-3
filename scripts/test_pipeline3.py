@@ -1075,6 +1075,27 @@ def test_open_and_minor_fixes():
         r_seek = run([PIPE3, "--reel", str(reel), "conform", "conform_seek.json"])
         assert "20 frames 108x192 30 fps" in r_seek.stdout and (reel / "renders" / "ai" / "seek.mp4").exists()
 
+        # Forced alignment token expansion + punctuation end-time isolation + --realign
+        import build_beats as BB
+        assert BB._word_to_fa_tokens("15") == ["fifteen"]
+        assert BB._word_to_fa_tokens("24") == ["twenty", "four"]
+        assert BB._word_to_fa_tokens("100%") == ["one", "hundred", "percent"]
+        assert BB._word_to_fa_tokens("AirTag.") == ["airtag"]
+        assert BB._word_to_fa_tokens("...") == ["*"]
+        punct_json = reel / "assets" / "vo" / "punct_words.json"
+        punct_json.write_text(json.dumps({
+            "transcription": [{"tokens": [
+                {"text": " you", "offsets": {"from": 2650, "to": 2780}},
+                {"text": ".", "offsets": {"from": 2870, "to": 3020}},
+            ]}]
+        }))
+        loaded_punct = BB.load_words(punct_json)
+        assert loaded_punct == [{"w": "you.", "start": 2.65, "end": 2.78}], loaded_punct
+        r_realign = run([PIPE3, "--reel", str(reel), "beats", "--list", "--realign"], check=False)
+        assert r_realign.returncode == 0 and "realigned words" in r_realign.stdout, (r_realign.stdout, r_realign.stderr)
+        realigned_data = json.loads((reel / "assets" / "vo" / "whisper_words.json").read_text())
+        assert realigned_data.get("aligned") == "mms_fa" and len(realigned_data.get("words", [])) == 2
+
         print("PASS: open & minor fixes regression suite")
 
 

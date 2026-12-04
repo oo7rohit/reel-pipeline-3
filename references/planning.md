@@ -30,7 +30,7 @@ Avoid the v2 anti-pattern of 15 tiny 3-second nodes clearing to black. Plan arou
 5. **`setup.sound` & Event-Synced Mixing**:
    - `setup.sound` runs early (`needs: [timing]`) to prepare the **music bed** (`assets/music/bed.wav`), map sound categories to **real on-disk samples** (`assets/sfx/` or bundled foley catalog) + **custom pitched `designed.py` stems**, and define the sonic palette (`assets/sfx/sound_palette.md`).
    - During **`assembly`** (after visual acts render and emit `events.json` via `pipe3 events`), `pipe3 mix` binds every `EVENTS[]` item to its exact audio sample, pan `x`, and phrase-merged VO ducking curve!
-6. **`assembly`**: Imports all Acts / renders (`<OffthreadVideo>`), composites transparent overlays, applies tiered captions (suppressing beats where scene kinetic type leads), builds/verifies the `-14 LUFS` audio mix (`pipe3 mix`), runs `pipe3 motion` + QA checks, and exports `out/<reel>_ig.mp4` + `out/cover.png`.
+6. **`assembly`**: Imports all Acts / renders (`<OffthreadVideo>`), composites transparent overlays, applies tiered captions (suppressing beats where scene kinetic type leads), builds/verifies the `-14 LUFS` audio mix (`pipe3 mix`), runs QA checks, and exports `out/<reel>_ig.mp4` + `out/cover.png`.
 
 ## 3. Seams & Continuity
 
@@ -64,7 +64,7 @@ Start from `templates/node/prompt.md` + `templates/kinds/<kind>.md` (+ `kinds/ho
 1. **`Required External Context` first** — list only files actually needed (locked style frame `reports/style_frames/<chosen>.png`, `world/` interface or files, data files, optional `start_image.png`). Keep the verification block verbatim.
 2. **Paste, don't point** — paste `film_rules.md` in full, exact `interfaces.md` blocks, and exact `pipe3 frames <id>` word frames as numbers. External chats never run `pipe3 frames`.
 3. **Positive visual & motion spec** — specify the full-bleed stage, lighting/depth layers, `EVENTS[]` hit list, spring/physics choreography, and mute-test story beat by beat.
-4. **`Done when` is visual + executable** — verify `pipe3 check`, `pipe3 inspect`, `pipe3 motion` (movers/sec, void %), and key visual readouts rather than vague "looks good" or brittle line-count demands.
+4. **`Done when` is visual + executable** — verify `pipe3 check`, `pipe3 inspect`, and key visual readouts rather than vague "looks good" or brittle line-count demands.
 
 ## 6. Validation & Handoff
 

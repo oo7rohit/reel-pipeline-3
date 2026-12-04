@@ -22,6 +22,13 @@ Pasted IN FULL into section 4 of every node prompt so every prompt stands alone.
 
 - {{claim → exact on-screen rule}}
 
+### Channel character (delete unless the creator turned it on)
+
+- Moments, and no others: {{act · VO frames · words · pose · expression}}.
+- Full screen at `PLACEMENT` from `src/mascot/look`; hard cut in and out; posed from its first frame.
+- Behind it: this act's world, blurred and dimmed, nothing else competing. Captions carry on.
+- Mouth from `ActNN.mouth.json`. Never change the voiceover. Don't edit `src/mascot/`.
+
 ### Palette (`shared/style_tokens.json` — import `C`, never hardcode hexes)
 
 | Token | Hex | Role in this film |

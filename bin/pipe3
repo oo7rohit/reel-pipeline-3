@@ -10,7 +10,7 @@ while [ -L "$SRC" ]; do
   esac
 done
 DIR="$(cd -P "$(dirname "$SRC")" && cd .. && pwd -P)"
-if [ ! -x "$DIR/.venv/bin/python" ] || ! "$DIR/.venv/bin/python" -c "import yaml, numpy, scipy, PIL" 2>/dev/null; then
+if [ ! -x "$DIR/.venv/bin/python" ] || ! "$DIR/.venv/bin/python" -c "import importlib.util, yaml, numpy, scipy, PIL; assert all(importlib.util.find_spec(m) for m in ('torch', 'torchaudio', 'num2words'))" 2>/dev/null; then
   "$DIR/scripts/setup.sh" >&2 || exit 1
 fi
 exec "$DIR/.venv/bin/python" "$DIR/scripts/pipeline.py" "$@"
