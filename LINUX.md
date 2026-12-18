@@ -1,6 +1,6 @@
 # reel-pipeline-3 on Linux (Claude Code cloud sessions)
 
-Use this when a reel is built in a Claude Code cloud session instead of on the Mac. The session runs on a Linux VM with a fresh checkout of this repo. Nothing from your Mac exists there unless it was pushed or uploaded.
+Use this when a reel is built in a Claude Code cloud session instead of on the Mac. The session runs on a Linux VM with a fresh checkout of this repo. Nothing from your Mac exists there unless it was pushed or sent in the chat.
 
 Status: written without a Linux test run. The first cloud session should check each step in this guide and fix what breaks.
 
@@ -26,10 +26,10 @@ Blender, DaVinci Resolve and the Instagram stats script stay on the Mac. `setup_
 
 1. Connect the GitHub repo `oo7rohit/reel-pipeline-3`. Keep the environment private: anyone who can use it can read its variables.
 2. Setup script: `scripts/setup_linux.sh`. This installs the base tools only: ffmpeg and a Python environment with CPU torch. The environment's setup script is cached, so the per-reel step below runs inside each session.
-3. Network access: the setup needs network for pip, npm, apt, the PyTorch index and Google Drive. The default for a new environment is Trusted. Check that it allows these hosts.
-4. Environment variables (`.env` format, one `KEY=value` per line). None are needed for the base install. Add the Google Drive ones below if you want Drive.
+3. Network access: the setup needs network for pip, npm, apt and the PyTorch index. The default for a new environment is Trusted. Check that it allows these hosts.
+4. Environment variables: none are needed. Do not put a Google Drive token here. See "Google Drive" below.
 
-Cloud environments have no separate secrets store. Values are readable by anyone using the environment, so do not share the environment.
+Cloud environments have no separate secrets store. Values are readable by anyone using the environment. There is no safe place for a Google Drive token in a cloud session, so none is used.
 
 ## Per reel
 
@@ -52,7 +52,6 @@ What the script installs, by plan kind:
 | always | ffmpeg, Python env (`.venv`), CPU torch, `scripts/requirements.txt` |
 | `manim` | `manim` 0.19.x (pip), cairo and pango headers (apt) |
 | `remotion`, `threejs`, `setup`, `setup_world`, `dataviz` | Node (must be 18+), then `npm install` in `<reel>/remotion/` once it exists |
-| `RCLONE_CONFIG_GDRIVE_TOKEN` set | rclone (apt), then checks `gdrive:` |
 | `blender`, `blender_scene` | nothing (prints a notice: runs on the Mac) |
 | `ai_video`, `ai_image` | nothing (prints a notice) |
 | `timing` | nothing (prints a notice: whisper-cli is not built here) |
@@ -61,103 +60,31 @@ Remotion's first render downloads its own headless Chrome. If it fails with a mi
 
 ## Google Drive
 
-A cloud session cannot be reached from outside: there is no SSH. Files leave a session in two ways only: through git (small files), or by uploading them to a service the session can reach. Google Drive is that service. There are two ways to connect it. Try Option A first.
+No Google Drive token goes into a cloud session. There is no safe place to keep one there.
 
-### Option A: the Google Drive connector (try first)
+The Google Drive connector still works in a session. Claude can save and read small files in your Drive. The file contents pass through the chat, so large files do not fit: voiceover audio, approved frames and final videos are too large for it.
 
-1. In claude.ai, open Settings → Connectors (or the + menu in the chat box). Add **Google Drive**, sign in with your Google account, and allow access.
-2. Start a new cloud session on this repo and ask: "List my 5 most recent Google Drive files." Check that the names match your Drive.
-3. If it lists your files, ask it to upload a small test file, then look for that file at drive.google.com.
-4. If the session says it has no Drive tools, use Option B. Connectors do not always reach cloud sessions.
+## Getting files into the session
 
-Use the connector only for small text files. Its file contents pass through the chat, which cannot hold large audio or images. Use Option B for those.
-
-### Option B: rclone, with a token in the environment variables
-
-Steps 1 and 2 happen on your Mac. Step 3 happens in the cloud environment settings. Do them in this order.
-
-**Step 1: on your Mac, connect Google Drive to rclone (once)**
-
-```bash
-brew install rclone
-rclone config
-```
-
-Answer the prompts:
-- `n` (new remote)
-- name: `gdrive`
-- storage type: `drive` (Google Drive)
-- client_id: press Enter (blank)
-- client_secret: press Enter (blank)
-- scope: `1` (full access)
-- root_folder_id: press Enter (blank)
-- service_account_file: press Enter (blank)
-- Edit advanced config: `n`
-- Use auto config: `y`. A browser opens. Sign in and click Allow.
-- Configure as a team drive: `n`. Confirm with `y`, then `q` to quit.
-
-**Step 2: on your Mac, find the token**
-
-```bash
-rclone config file                 # shows where the config file is
-grep '^token' ~/.config/rclone/rclone.conf
-```
-
-The second command prints one line that starts with `token = {"access_token":...`. Copy everything after `token = `. Do not paste it into a chat. It works like a password.
-
-**Step 3: in the cloud environment settings, add three variables**
-
-Open the cloud environment you use for this repo, and find its environment variables box. The box takes one `KEY=value` per line. Add these three lines, and put the token from step 2 inside the single quotes:
-
-```
-RCLONE_CONFIG_GDRIVE_TYPE=drive
-RCLONE_CONFIG_GDRIVE_SCOPE=drive
-RCLONE_CONFIG_GDRIVE_TOKEN='paste the token from step 2 here'
-```
-
-Save. Each session reads these variables when it starts, so start a new session after you save.
-
-**Step 4: test it**
-
-In a new session, run:
-
-```bash
-rclone about gdrive:
-```
-
-Or run `scripts/setup_linux.sh --reel <dir>`, which runs the same check. Seeing your Drive storage totals means it works.
-
-**Using it**
-
-Upload from the cloud session:
-
-```bash
-rclone copy out/navic_ig.mp4 gdrive:reel-pipeline/navic/ --progress
-```
-
-Download to your Mac: the simplest way is to open drive.google.com and download the file. Or, with rclone on the Mac (same setup as step 1):
-
-```bash
-rclone copy gdrive:reel-pipeline/navic/ ./out --progress
-```
-
-**Things to know**
-- The token gives access to your whole Drive. Keep the cloud environment private, and only upload into `reel-pipeline/`.
-- If the connection stops working after about a week, your Google OAuth app may be in "Testing" status, where tokens expire after 7 days. Repeat step 1, then update the variable in step 3.
+- **Voiceover and approved frames:** these cannot come from Google Drive without a token. Open item: attach them in the chat when you start the session. The size limit for attachments is not known yet.
+- **Code, plan and prompts:** these come from GitHub with the checkout.
 
 ## Getting results back
 
-| Size | Route |
-|---|---|
-| Scripts, reports, PNG stills, small MP4s (well under 50 MB) | Commit and push a branch, then open a PR. Pull with `git fetch origin <branch>`. |
-| Final masters (146 MB to 2 GB here) | Upload to Google Drive (connector, or rclone), then download it on the Mac. GitHub rejects single files over 100 MB. |
-| Approved frames, voiceover audio and other files git does not track | Not committed. Upload with rclone to Google Drive; see "Files git does not track". |
+**At the end of every render, Claude sends the final video in the chat itself.** Keep it to about 30 MB, the size that has worked in the chat. If the render is larger, Claude compresses it first.
 
-Anything not pushed or uploaded is lost when the session ends.
+| What | Route |
+|---|---|
+| Final video | Sent in the chat at the end, compressed to about 30 MB. |
+| Stills and previews | Sent in the chat, compressed. |
+| Code, scripts, reports, prompts | Commit and push a branch, then open a PR. Pull with `git fetch origin <branch>`. |
+
+Anything not pushed or sent in the chat is lost when the session ends.
 
 ## Known gaps
 
 - **Timing.** `pipe3 beats` needs whisper-cli and the MMS alignment model. The setup does not build them. Run timing on the Mac and commit its outputs.
+- **Voiceover and approved frames.** No route into the session yet (see "Getting files into the session").
 - **Blender.** Its scene and shot scripts still use Mac paths (`/Applications/Blender.app`, `/Users/rohitagrawal/...`). The creator runs Blender on the Mac.
 - **Hard-coded paths.** Many scripts in the reel folders use `/Users/rohitagrawal/...` or `/opt/homebrew/bin/ffmpeg`. Those break on Linux. Use relative paths or `PATH` lookups.
 - **Renders.** Remotion scripts pass `--gl=angle`, which was set for the Mac. It may need changing on Linux. Test a single still first: `npx remotion still <entry> out.png --frame=0`.
@@ -177,26 +104,4 @@ Git does not track:
 
 These rules are in `.gitignore`. A file type that is not on the list is ignored by default. If a new text type is needed, add it to `.gitignore`.
 
-The voiceover audio and the approved scene frames are not in git. They live in Google Drive. See "Files git does not track" below.
-
-## Files git does not track
-
-The voiceover audio (`assets/vo/`) and the approved scene frames (`pipeline/approved_frames/`) are large binary files. They go to Google Drive, in the same layout as the repo, under `reel-pipeline/<slug>/`. Use rclone for them (Option B above), not the connector.
-
-Both sides need the rclone setup from Option B. The Mac uses its own rclone config. The cloud session uses the environment variables from Option B, step 3.
-
-On the Mac, from the repo root, after the audio and frames are approved:
-
-```bash
-rclone copy reels/<slug>/assets/vo gdrive:reel-pipeline/<slug>/assets/vo --progress
-rclone copy reels/<slug>/pipeline/approved_frames gdrive:reel-pipeline/<slug>/pipeline/approved_frames --progress
-```
-
-In the cloud session, before building nodes that need them:
-
-```bash
-rclone copy gdrive:reel-pipeline/<slug>/assets/vo reels/<slug>/assets/vo --progress
-rclone copy gdrive:reel-pipeline/<slug>/pipeline/approved_frames reels/<slug>/pipeline/approved_frames --progress
-```
-
-`rclone copy` only adds and updates files. It does not delete anything, on either side.
+The voiceover audio and approved frames are not in git either. See "Getting files into the session".

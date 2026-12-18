@@ -77,10 +77,8 @@ want() { # true if the plan (or --all) needs any of the given kinds
 
 NEED_NODE=0
 NEED_MANIM=0
-NEED_RCLONE=0
 want remotion threejs setup setup_world dataviz && NEED_NODE=1
 want manim && NEED_MANIM=1
-if [ -n "${RCLONE_CONFIG_GDRIVE_TOKEN:-}" ]; then NEED_RCLONE=1; fi
 
 # Notices for kinds that run elsewhere.
 if has_kind blender || has_kind blender_scene; then
@@ -151,17 +149,6 @@ setup_node() {
   fi
 }
 
-setup_rclone() {
-  command -v rclone >/dev/null 2>&1 || apt_install rclone
-  if [ "$DRY" = 0 ]; then
-    if rclone about gdrive: >/dev/null 2>&1; then
-      say "Google Drive: remote 'gdrive' works"
-    else
-      say "Google Drive: remote 'gdrive' failed. Check RCLONE_CONFIG_GDRIVE_* in the environment (LINUX.md)."
-    fi
-  fi
-}
-
 say "base: ffmpeg and Python env"
 if ! command -v ffmpeg >/dev/null 2>&1; then apt_install ffmpeg; fi
 setup_python
@@ -173,10 +160,6 @@ fi
 if [ "$NEED_NODE" = 1 ]; then
   say "plan needs Remotion (Node)"
   setup_node
-fi
-if [ "$NEED_RCLONE" = 1 ]; then
-  say "Google Drive env vars found: installing rclone"
-  setup_rclone
 fi
 
 if [ "$DRY" = 0 ]; then
