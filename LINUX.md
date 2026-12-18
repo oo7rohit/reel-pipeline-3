@@ -70,7 +70,7 @@ A cloud session works on one or a few nodes of a reel, not the whole video. It d
 
 - **Code, plan and prompts:** from GitHub with the checkout.
 - **Timings:** from GitHub. `assets/vo/beats.json` and `pipeline/beat_map.yaml` are committed as text, so the session has the word timings it needs.
-- **Anything else a node needs:** the node's prompt lists its required files. If one is missing from the checkout, the session stops and tells you.
+- **Approved frames and other node inputs:** the orchestrator that starts the session sends them in as input. The node's prompt lists its required files. If one is missing, the session stops and tells you.
 
 ## Getting results back
 
