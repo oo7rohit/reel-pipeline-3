@@ -61,45 +61,94 @@ Remotion's first render downloads its own headless Chrome. If it fails with a mi
 
 ## Google Drive
 
-No Google Drive connector is installed in this session, so the route is rclone with the token in environment variables. Use your own Drive, not a shared one.
+A cloud session cannot be reached from outside: there is no SSH. Files leave a session in two ways only: through git (small files), or by uploading them to a service the session can reach. Google Drive is that service. There are two ways to connect it. Try Option A first.
 
-On your Mac (one time):
+### Option A: the Google Drive connector (try first)
+
+1. In claude.ai, open Settings → Connectors (or the + menu in the chat box). Add **Google Drive**, sign in with your Google account, and allow access.
+2. Start a new cloud session on this repo and ask: "List my 5 most recent Google Drive files." Check that the names match your Drive.
+3. If it lists your files, ask it to upload a small test file, then look for that file at drive.google.com.
+4. If the session says it has no Drive tools, use Option B. Connectors do not always reach cloud sessions.
+
+### Option B: rclone, with a token in the environment variables
+
+Steps 1 and 2 happen on your Mac. Step 3 happens in the cloud environment settings. Do them in this order.
+
+**Step 1: on your Mac, connect Google Drive to rclone (once)**
 
 ```bash
 brew install rclone
-rclone config            # n (new remote), name: gdrive, type: drive, scope: drive (full access)
+rclone config
 ```
 
-Finish the browser sign-in. Then open `~/.config/rclone/rclone.conf` and copy the `token` value for `gdrive`. It is a JSON string that includes a refresh token. Treat it as a password.
+Answer the prompts:
+- `n` (new remote)
+- name: `gdrive`
+- storage type: `drive` (Google Drive)
+- client_id: press Enter (blank)
+- client_secret: press Enter (blank)
+- scope: `1` (full access)
+- root_folder_id: press Enter (blank)
+- service_account_file: press Enter (blank)
+- Edit advanced config: `n`
+- Use auto config: `y`. A browser opens. Sign in and click Allow.
+- Configure as a team drive: `n`. Confirm with `y`, then `q` to quit.
 
-In the cloud environment, add these lines (quote the token, because it contains quotes and braces):
+**Step 2: on your Mac, find the token**
+
+```bash
+rclone config file                 # shows where the config file is
+grep '^token' ~/.config/rclone/rclone.conf
+```
+
+The second command prints one line that starts with `token = {"access_token":...`. Copy everything after `token = `. Do not paste it into a chat. It works like a password.
+
+**Step 3: in the cloud environment settings, add three variables**
+
+Open the cloud environment you use for this repo, and find its environment variables box. The box takes one `KEY=value` per line. Add these three lines, and put the token from step 2 inside the single quotes:
 
 ```
 RCLONE_CONFIG_GDRIVE_TYPE=drive
 RCLONE_CONFIG_GDRIVE_SCOPE=drive
-RCLONE_CONFIG_GDRIVE_TOKEN='{"access_token":"...","refresh_token":"...", ...}'
+RCLONE_CONFIG_GDRIVE_TOKEN='paste the token from step 2 here'
 ```
 
-Then start a session and run `scripts/setup_linux.sh --reel <dir>`. It prints whether `gdrive:` works. You can also check by hand with `rclone about gdrive:`.
+Save. Each session reads these variables when it starts, so start a new session after you save.
 
-Things to know:
-- **Token expiry.** If your Google OAuth app is in Google's "Testing" status, refresh tokens expire after 7 days. Then you must redo the `rclone config` sign-in and update the variable. Publishing your own OAuth client avoids this.
-- **Service accounts do not fit personal Drive.** As far as I know they have no storage quota in a personal My Drive, so uploads fail. Use the OAuth token above.
-- **Use a folder.** Upload into a dedicated folder such as `gdrive:reel-pipeline/<slug>/`. Do not point rclone at all of Drive.
+**Step 4: test it**
 
-Upload from the cloud session, download on the Mac:
+In a new session, run:
 
 ```bash
-rclone copy out/navic_ig.mp4 gdrive:reel-pipeline/navic/ --progress    # cloud
-rclone copy gdrive:reel-pipeline/navic/ ./out --progress               # Mac (same rclone setup)
+rclone about gdrive:
 ```
+
+Or run `scripts/setup_linux.sh --reel <dir>`, which runs the same check. Seeing your Drive storage totals means it works.
+
+**Using it**
+
+Upload from the cloud session:
+
+```bash
+rclone copy out/navic_ig.mp4 gdrive:reel-pipeline/navic/ --progress
+```
+
+Download to your Mac: the simplest way is to open drive.google.com and download the file. Or, with rclone on the Mac (same setup as step 1):
+
+```bash
+rclone copy gdrive:reel-pipeline/navic/ ./out --progress
+```
+
+**Things to know**
+- The token gives access to your whole Drive. Keep the cloud environment private, and only upload into `reel-pipeline/`.
+- If the connection stops working after about a week, your Google OAuth app may be in "Testing" status, where tokens expire after 7 days. Repeat step 1, then update the variable in step 3.
 
 ## Getting results back
 
 | Size | Route |
 |---|---|
 | Scripts, reports, PNG stills, small MP4s (well under 50 MB) | Commit and push a branch, then open a PR. Pull with `git fetch origin <branch>`. |
-| Final masters (146 MB to 2 GB here) | Upload to Drive with rclone, then download on the Mac. GitHub rejects single files over 100 MB. |
+| Final masters (146 MB to 2 GB here) | Upload to Google Drive (connector, or rclone), then download it on the Mac. GitHub rejects single files over 100 MB. |
 | Anything the Mac needs to continue | Commit `beats.json`, `whisper_words.json` and approved frames, so the Mac and the cloud see the same state. |
 
 Anything not pushed or uploaded is lost when the session ends.
