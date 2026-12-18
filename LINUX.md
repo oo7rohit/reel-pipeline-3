@@ -70,6 +70,8 @@ A cloud session cannot be reached from outside: there is no SSH. Files leave a s
 3. If it lists your files, ask it to upload a small test file, then look for that file at drive.google.com.
 4. If the session says it has no Drive tools, use Option B. Connectors do not always reach cloud sessions.
 
+Use the connector only for small text files. Its file contents pass through the chat, which cannot hold large audio or images. Use Option B for those.
+
 ### Option B: rclone, with a token in the environment variables
 
 Steps 1 and 2 happen on your Mac. Step 3 happens in the cloud environment settings. Do them in this order.
@@ -149,7 +151,7 @@ rclone copy gdrive:reel-pipeline/navic/ ./out --progress
 |---|---|
 | Scripts, reports, PNG stills, small MP4s (well under 50 MB) | Commit and push a branch, then open a PR. Pull with `git fetch origin <branch>`. |
 | Final masters (146 MB to 2 GB here) | Upload to Google Drive (connector, or rclone), then download it on the Mac. GitHub rejects single files over 100 MB. |
-| Approved frames, voiceover audio and other files git does not track | Not committed. See the open question under "What gets committed". |
+| Approved frames, voiceover audio and other files git does not track | Not committed. Upload with rclone to Google Drive; see "Files git does not track". |
 
 Anything not pushed or uploaded is lost when the session ends.
 
@@ -175,4 +177,26 @@ Git does not track:
 
 These rules are in `.gitignore`. A file type that is not on the list is ignored by default. If a new text type is needed, add it to `.gitignore`.
 
-**Open question:** a cloud build also needs files that git does not track: the voiceover audio (`assets/vo/vo_source.*`, `vo_full.wav`) and the approved scene frames (`pipeline/approved_frames/*.png`). This is not decided yet. Google Drive is the likely route.
+The voiceover audio and the approved scene frames are not in git. They live in Google Drive. See "Files git does not track" below.
+
+## Files git does not track
+
+The voiceover audio (`assets/vo/`) and the approved scene frames (`pipeline/approved_frames/`) are large binary files. They go to Google Drive, in the same layout as the repo, under `reel-pipeline/<slug>/`. Use rclone for them (Option B above), not the connector.
+
+Both sides need the rclone setup from Option B. The Mac uses its own rclone config. The cloud session uses the environment variables from Option B, step 3.
+
+On the Mac, from the repo root, after the audio and frames are approved:
+
+```bash
+rclone copy reels/<slug>/assets/vo gdrive:reel-pipeline/<slug>/assets/vo --progress
+rclone copy reels/<slug>/pipeline/approved_frames gdrive:reel-pipeline/<slug>/pipeline/approved_frames --progress
+```
+
+In the cloud session, before building nodes that need them:
+
+```bash
+rclone copy gdrive:reel-pipeline/<slug>/assets/vo reels/<slug>/assets/vo --progress
+rclone copy gdrive:reel-pipeline/<slug>/pipeline/approved_frames reels/<slug>/pipeline/approved_frames --progress
+```
+
+`rclone copy` only adds and updates files. It does not delete anything, on either side.
