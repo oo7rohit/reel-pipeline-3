@@ -42,11 +42,14 @@ Real motion has mass, anticipation, and settle—never uniform cubic slides.
 
 When building 3D in Three.js (`Stage.tsx` + `Shutter`), avoid the "flat glowing primitive on black" trap:
 
-- **Model real structure:** Every hero device needs bevels, housings, chamfers, ports, layered internal boards/traces, or procedural canvas roughness/normal maps (`realism/noise.ts`). Never ship a bare `BoxGeometry` or raw `SphereGeometry` as a finished hero asset.
-- **Physical lighting:** Light scenes via a custom `PMREMGenerator` environment (`Environment` in `Stage.tsx`) + directional key + colored rim light + emissive objects carrying real `PointLight` bounce so light physically spills onto neighbours.
+- **Model real structure:** Every hero device needs bevels, housings, chamfers, ports, layered internal boards/traces, or procedural canvas roughness/normal maps (`realism/noise.ts`). Never ship a bare `BoxGeometry` or raw `SphereGeometry` as a finished hero asset. For a real-world object the viewer will recognise, start from a library component or a fetched CC0 model (`<Model>`), and put scanned surfaces (`<PbrMaterial>`) on code-built geometry (`assets-and-reuse.md`).
+- **Physical lighting:** Light scenes via a custom `PMREMGenerator` environment (`Environment` in `Stage.tsx`) + directional key + colored rim light + emissive objects carrying real `PointLight` bounce so light physically spills onto neighbours. For metal, glass and glossy plastic that must read as real, light with a photographed HDRI (`<Stage hdri={...}>`); the Stage keeps its ground, fog and palette.
 - **One brightest focus per shot:** Keep environment surfaces dark/controlled enough that only the focal subject or active signal triggers HDR bloom (`UnrealBloomPass`, threshold `>= 1.0`, tone-mapped once via `NeutralToneMapping` or `ACESFilmicToneMapping`).
 - **Real camera lens & motion blur:** Use `camera.ts` (`rig()`, `orbit()`, `aim()`, log-space focal length `mm`, trauma² `shake()`). Pair fast moves with `Shutter` (`samples = blurSamples(pixelSpeed(cam, fr))`, `shutter = 0.25–0.35`) and `soft={{layer: BG_LAYER, px: 11}}` for genuine background depth of field.
 - **Pure-function determinism:** Zero `Math.random()`, zero `Date`, zero `useFrame` mutable clocks. Every render frame `fr` must reproduce bit-identically as a still.
+- **No blank or broken frames:** use `ThreeCanvas` from `kit/` so frame 0 after mount is never blank; wrap screen-space passes with NaN clamping (`Shutter` does this).
+- **AI imagery limits:** no AI images or AI video for specific real objects, people, dates or logos; no exact static frame seams against AI clips (dissolve or fast-cut via `conform`); check all four corners for watermarks.
+- **Check claims on rendered pixels**, not on fallback strings in the source code.
 
 ## 4. Typography & Caption Integration
 

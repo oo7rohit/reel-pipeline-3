@@ -1,6 +1,6 @@
 # Directing: Discovery, Hook Mechanics, Acts, and Style Lock
 
-Most reels fail in pre-production, not rendering. Going straight from `beats.json` to a literal node table yields textbook charts floating on flat black (`navic`, `trembling`, `two_generals`) or slow establishing shots (`shazam`). Follow this directing sequence before writing node prompts.
+Most reels fail in pre-production, not rendering. Going straight from `beats.json` to a literal node table yields textbook charts floating on flat black or slow establishing shots. Follow this directing sequence before writing node prompts. The two reels that worked (`lessons.md`) both came out of it.
 
 ## 1. Picture Discovery (`discover`)
 
@@ -14,10 +14,10 @@ Most reels fail in pre-production, not rendering. Going straight from `beats.jso
 
 ## 2. Hook & Retention Engineering (0–10 s and Closing)
 
-Grounded in measured `@zoomedinside_` analytics (`findings.md`) and viral retention patterns:
+Grounded in the two reels that worked (`lessons.md`) and common retention patterns:
 
 - **Frame 0 IS the subject + surprise.** Zero black frames, zero fade-ins, zero establishing scenery ("You're in a packed pub"). Frame 0 opens mid-action on the core object, physical contradiction, or surprising visual proof, with motion already happening within frames 0–6.
-- **Kinetic Hook Claim by 0.5 s.** On Instagram Reels, pairing the spoken surprising claim with bold, word-by-word kinetic hook typography appearing within 0.0–0.5 s dropped skip rate from 58.2% (`Shazam`, late claim) and 48.0% (`Tap & Pay`, delayed label) to 33.7% (`Vande Bharat`). Treat hook typography as an integrated visual element inside the composition (see `motion-craft.md`), not an afterthought caption bar.
+- **Kinetic Hook Claim by 0.5 s.** On Instagram Reels, pairing the spoken surprising claim with bold, word-by-word kinetic hook typography appearing within 0.0–0.5 s is how both Broken Glass and Absolute Hot open. Treat hook typography as an integrated visual element inside the composition (see `motion-craft.md`), not an afterthought caption bar.
 - **3–10 s Escalation / Reaction Beat.** Follow the hook immediately with a short, concrete second beat ("Wait—how does plastic fail where skin works?") and a **visible escalation shift** (new scale, X-ray split, whip zoom, or contrast reveal) so viewers don't bleed out between 3 s and 10 s.
 - **270×480 Phone-Readability Check.** Shrink Frame 0 and the cover frame to `270×480`: one unmistakable hero subject + readable hook phrase, high figure-ground contrast.
 - **No mid-video recap.** A summary sentence before bonus material signals "the video is over" and triggers exits. Deliver the payoff and end cleanly on a callback or viewer stake.
@@ -25,7 +25,7 @@ Grounded in measured `@zoomedinside_` analytics (`findings.md`) and viral retent
 
 ## 3. Group Beats into Continuous Acts
 
-`reel-pipeline-2` fragmented reels into 12–15 tiny isolated step nodes, causing constant hard cuts to empty `#0B0F17` backgrounds. In `reel-pipeline-3`:
+Many tiny isolated step nodes cause constant hard cuts to empty backgrounds. Broken Glass used 4 acts, Absolute Hot 8, each in one world. In `reel-pipeline-3`:
 
 - **Group consecutive beats that share a physical space or mechanism into 3–5 continuous Acts** (`act01.hook`, `act02.zoom`, `act03.mechanism`, `act04.payoff`), built on one shared **`setup.world`** (`Stage`, materials, lighting rig, camera pose registry, shared 3D/2D components).
 - **One continuous camera spine per Act.** Use speed-ramped camera moves (`rig()`, `orbit()`, `whip`, `<CameraHtml>`/`<Camera>` parallax) to travel between explanations instead of hard-cutting to blank slides.
@@ -37,7 +37,7 @@ Never commit 1,500+ frames to an unverified visual look or static pacing:
 
 1. **Pick 2–3 genuinely different candidate style packs** from `styles/` based on the topic's nature (e.g., *Tactile UI / Physical Cutaway* vs *Luminous 3D* vs *Editorial Collage*—never simply two colour swaps of the same dark wireframe).
 2. **Render real style frames in code (`style` mode).** Scaffold `remotion/` + `kit/` early and render the hero/hook beat in 2–3 distinct looks at `1080×1920`, plus `270×480` phone thumbnails. Assemble them side by side with `pipe3 board` and get the creator's pick.
-3. **Key-frame board check.** Once planned (or using early Act scaffolds), render one still per beat across the acts (`pipe3 board`) and inspect the progression as a comic strip for mute-test clarity and visual variety before polishing full animation and audio.
+3. **Scene proof frames, approved by the creator (mandatory, in `plan`).** Before any act node exists, render one real final-fidelity still per scene (`planning.md` §2a), show them on one numbered board, and get the creator's approve / change / drop / re-concept per scene. Written pictures in `DISCOVERY.md` are proposals, not approvals. Then inspect the progression as a comic strip for mute-test clarity and visual variety before polishing full animation and audio.
 4. **Rough-shape animatic (when meaning lives in motion).** Approved stills alone cannot prove whether transformation timing, speed ramps, or cause-and-effect reads between beats. For complex kinetic sequences or 3D builds, render a cheap rough-geometry / placeholder-card animatic over `vo_full.wav` (or inspect a 2 fps sequence) to verify pacing and the mute test before tuning shaders, lighting, and SFX.
 
 ## 5. Optional Presenter (`face-on`) + CG Compositing

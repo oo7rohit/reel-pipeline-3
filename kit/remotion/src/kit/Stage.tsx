@@ -12,6 +12,7 @@ import {Finish} from './finish';
 import {Shutter, blurSamples} from './motion/shutter';
 import {puffs} from './motion/fx';
 import {rand} from './motion/time';
+import {HdriEnvironment, type HdriSpec} from './assets/Hdri';
 
 export type StagePose = {
   pos: [number, number, number];
@@ -48,6 +49,8 @@ export type StageProps = {
   rise?: {color: string; strength: number};
   horizon?: {y: number; color: string; strength: number};
   nearBlur?: {from: number; px: number};
+  // Real photographed light + reflections (assets/Hdri.tsx) instead of the procedural gradient dome.
+  hdri?: HdriSpec;
   children: React.ReactNode;
 };
 
@@ -268,6 +271,7 @@ export const Stage: React.FC<StageProps> = ({
   rise,
   horizon,
   nearBlur,
+  hdri,
   children,
 }) => {
   const first = typeof pose === 'function' ? pose(fr) : pose;
@@ -292,7 +296,7 @@ export const Stage: React.FC<StageProps> = ({
           gl={{alpha: true, antialias: true}}
         >
           <RendererSetup toneMapping={toneMapping} exposure={exposure} />
-          <Environment palette={palette} />
+          {hdri ? <HdriEnvironment {...hdri} /> : <Environment palette={palette} />}
           <fogExp2 attach="fog" args={fogArgs} />
           <ambientLight color={palette.fog} intensity={0.22} />
           {children}
@@ -302,7 +306,7 @@ export const Stage: React.FC<StageProps> = ({
         <Finish fr={fr} bloom={0}>
           <ThreeCanvas width={width} height={height} camera={{fov: first.fov, position: first.pos, near: 0.05, far: 400}}>
             <RendererSetup toneMapping={toneMapping} exposure={exposure} />
-            <Environment palette={palette} />
+            {hdri ? <HdriEnvironment {...hdri} /> : <Environment palette={palette} />}
             <fogExp2 attach="fog" args={fogArgs} />
             <ambientLight color={palette.fog} intensity={0.22} />
             <Ground layer={softLayer} palette={palette} rise={rise ?? null} horizon={horizon ?? null} />

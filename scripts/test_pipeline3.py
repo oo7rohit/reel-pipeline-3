@@ -324,6 +324,14 @@ def test_end_to_end():
         stats = mix_audio._ebur128(shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg", ext_out)
         assert -15.0 <= stats["I"] <= -13.0, stats
         assert stats["peak"] <= -1.49, stats
+        # Stems sit beside the master, same length, so they line up in an editor
+        bed_stem = ext_out.with_name("external_mix_music_bed.wav")
+        sfx_stem = ext_out.with_name("external_mix_sfx.wav")
+        assert bed_stem.exists() and sfx_stem.exists() and "wrote stem music_bed" in mix_out, mix_out
+        ff_bin = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"
+        n_master = len(mix_audio._decode_stereo(ff_bin, ext_out))
+        assert len(mix_audio._decode_stereo(ff_bin, bed_stem)) == n_master
+        assert len(mix_audio._decode_stereo(ff_bin, sfx_stem)) == n_master
 
         # Also test missing bed + missing SFX warning
         (reel / "assets" / "music" / "bed.wav").unlink()
@@ -332,6 +340,8 @@ def test_end_to_end():
         )
         mix_nobed = run([PIPE3, "--reel", str(reel), "mix"], cwd="/tmp").stdout
         assert "1 SFX placed" in mix_nobed and "WARN missing SFX for event 'ui_pop': definitely_missing_sfx.wav" in mix_nobed, mix_nobed
+        assert (reel / "out" / "audio" / "mix_master_sfx.wav").exists()
+        assert not (reel / "out" / "audio" / "mix_master_music_bed.wav").exists(), "no bed -> no bed stem"
 
         # 9. rp3 apply dry-run vs --write backup + PASS review + pack --review + validate cycle detection
         reply2 = Path(td) / "reply2.md"
@@ -1099,9 +1109,49 @@ def test_open_and_minor_fixes():
         print("PASS: open & minor fixes regression suite")
 
 
+def test_assets_and_reuse_offline():
+    """pipe3 assets / pipe3 lib helpers that need no network and no library."""
+    import tempfile
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import assets
+    import reuse
+    for bad in ("../x.bin", "/etc/passwd", "a/../../b", ""):
+        try:
+            assets._safe_rel(bad)
+        except assets.AssetError:
+            continue
+        raise AssertionError(f"unsafe path accepted: {bad!r}")
+    assert assets._safe_rel("textures/a_diff_1k.jpg") == "textures/a_diff_1k.jpg"
+    assert assets.lib_id({"source": "polyhaven", "id": "ArmChair_01", "res": "1k"}) == "polyhaven-armchair_01-1k"
+    with tempfile.TemporaryDirectory() as td:
+        rem = Path(td) / "remotion"
+        for rel, text in {
+            "src/world/Thing.tsx": "import {Model} from '../kit/assets';\nimport {Part} from './Part';\n"
+                                   "export const T = () => <Model src=\"assets/models/x/x.glb\" />;",
+            "src/world/Part.tsx": "import {C} from '../lib/tokens';\nexport const Part = () => null;",
+            "src/kit/assets/index.ts": "export {};",
+            "src/lib/tokens.ts": "export const C = {};",
+            "public/assets/models/x/x.glb": "glb",
+        }.items():
+            f = rem / rel
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(text)
+        closure, refs = reuse.import_closure(rem, [rem / "src/world/Thing.tsx"])
+        names = sorted(p.relative_to(rem.resolve()).as_posix() for p in closure)
+        assert names == ["src/world/Part.tsx", "src/world/Thing.tsx"], names  # kit/ and lib/ are shared, not bundled
+        assert refs == {"assets/models/x/x.glb"}, refs
+        assert reuse._public_paths(rem, refs) == ["public/assets/models/x"]
+    r = subprocess.run([str(SKILL / "bin" / "pipe3"), "assets", "--help"], capture_output=True, text=True)
+    assert r.returncode == 0 and "pipe3 assets" in r.stdout, r.stderr
+    r = subprocess.run([str(SKILL / "bin" / "pipe3"), "lib", "--help"], capture_output=True, text=True)
+    assert r.returncode == 0 and "pipe3 lib" in r.stdout, r.stderr
+    print("PASS: assets / lib offline helpers")
+
+
 if __name__ == "__main__":
     test_ts_modules()
     test_audio_kit_integrity()
     test_end_to_end()
     test_regressions_and_edge_cases()
     test_open_and_minor_fixes()
+    test_assets_and_reuse_offline()

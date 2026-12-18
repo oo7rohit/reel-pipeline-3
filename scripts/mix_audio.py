@@ -8,7 +8,13 @@ Combines:
   - assets/sfx/cue_sheet.yaml (mapping event id/kind -> file or variants, gain_db, pan,
     pitch_semitones, pitch_var, fade_in, fade_out, max_dur)
 
-Outputs `out/audio/mix_master.wav` (48 kHz, 24-bit stereo, -14 LUFS integrated, <= -1.5 dBTP).
+Outputs `out/audio/mix_master.wav` (48 kHz, 24-bit stereo, -14 LUFS integrated, <= -1.5 dBTP),
+plus two stems in the same folder for hand editing in a DAW/NLE:
+  - `<master>_music_bed.wav`: the bed exactly as placed in the master (gain, ducking, fades)
+  - `<master>_sfx.wav`: every placed SFX at its timestamp, pan, pitch and gain
+Stems are full-length, start at 0 s, and carry the same make-up gain the master got, so
+VO + music_bed + sfx lines up with the master (the master also has a peak limiter, the stems
+do not). They are 32-bit float WAV so they never clip.
 """
 import argparse
 import hashlib
@@ -51,10 +57,10 @@ def _decode_stereo(ff, path):
     return np.frombuffer(raw, "<f4").reshape(-1, 2).copy()
 
 
-def _write_wav(ff, arr, path):
+def _write_wav(ff, arr, path, codec="pcm_s24le"):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    clipped = np.clip(arr, -1.0, 1.0).astype("<f4")
+    clipped = (np.clip(arr, -1.0, 1.0) if codec != "pcm_f32le" else arr).astype("<f4")
     with tempfile.NamedTemporaryFile(suffix=".f32", delete=False) as tf:
         tf.write(clipped.tobytes())
         tmp = Path(tf.name)
@@ -62,7 +68,7 @@ def _write_wav(ff, arr, path):
         _run_ff(
             [
                 ff, "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", str(tmp),
-                "-c:a", "pcm_s24le", str(path),
+                "-c:a", codec, str(path),
             ],
             f"ffmpeg write ({path.name})",
         )
@@ -229,6 +235,9 @@ def mix(root, cue_path=None, events_path=None, out_path=None, target_lufs=-14.0)
     n_samples = max(len(vo), int(round((total_s + 0.6) * SR)))
     mix_buf = np.zeros((n_samples, 2), dtype=np.float32)
     mix_buf[:len(vo)] += vo
+    bed_buf = np.zeros((n_samples, 2), dtype=np.float32)
+    sfx_buf = np.zeros((n_samples, 2), dtype=np.float32)
+    has_bed = False
 
     # Music bed with phrase-merged ducking
     bed_path = root / "assets" / "music" / "bed.wav"
@@ -253,7 +262,8 @@ def mix(root, cue_path=None, events_path=None, out_path=None, target_lufs=-14.0)
             bed_db = float(cue_cfg.get("bed_gain_db", -10.0))
             duck_db = float(cue_cfg.get("bed_duck_db", -12.0))
             env = _phrase_duck_curve(n_samples, beats_data, duck_db=duck_db, bed_db=bed_db)
-            mix_buf += _fade(bed * env[:, None], fi=0.05, fo=0.6)
+            bed_buf += _fade(bed * env[:, None], fi=0.05, fo=0.6)
+            has_bed = True
 
     # Event-synced SFX
     ev_file = _resolve_reel_path(root, events_path, "out/audio/events.json")
@@ -327,13 +337,14 @@ def mix(root, cue_path=None, events_path=None, out_path=None, target_lufs=-14.0)
         at_idx = max(0, int(round(((float(ev.get("fr", 0)) + delay_frames) / fps) * SR)))
         end_idx = min(n_samples, at_idx + len(clip))
         if end_idx > at_idx:
-            mix_buf[at_idx:end_idx] += clip[:end_idx - at_idx]
+            sfx_buf[at_idx:end_idx] += clip[:end_idx - at_idx]
             placed.append((eid, round(at_idx / SR, 3), sfx_p.name))
 
     out_wav = Path(out_path).expanduser() if (out_path and Path(out_path).expanduser().is_absolute()) else (
         root / (out_path or "out/audio/mix_master.wav")
     )
     out_wav.parent.mkdir(parents=True, exist_ok=True)
+    mix_buf += bed_buf + sfx_buf
     raw_wav = out_wav.with_name(out_wav.stem + "_pre.wav")
     _write_wav(ff, mix_buf, raw_wav)
 
@@ -348,6 +359,7 @@ def mix(root, cue_path=None, events_path=None, out_path=None, target_lufs=-14.0)
         except ValueError as e:
             raise PipelineError(f"ffmpeg loudnorm produced unreadable stats: {e}") from e
         is_silent = str(m.get("input_i", "")).strip() == "-inf"
+        pre_i = None if is_silent else float(m["input_i"])
         if is_silent:
             warnings.append("audio buffer is completely silent; skipping loudnorm pass")
             _run_ff(
@@ -359,7 +371,7 @@ def mix(root, cue_path=None, events_path=None, out_path=None, target_lufs=-14.0)
                 f"loudnorm=I={target_lufs}:TP=-1.5:LRA=11:linear=true:"
                 f"measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:"
                 f"measured_thresh={m['input_thresh']}:offset={m['target_offset']},"
-                f"aresample=192000,alimiter=limit=0.82:attack=1:release=50:level=false,aresample=48000"
+                f"aresample=192000,alimiter=limit=0.82:attack=1:release=50:level=false:latency=1,aresample=48000"
             )
             _run_ff(
                 [ff, "-v", "error", "-y", "-i", str(raw_wav), "-af", af, "-c:a", "pcm_s24le", str(out_wav)],
@@ -368,7 +380,20 @@ def mix(root, cue_path=None, events_path=None, out_path=None, target_lufs=-14.0)
     finally:
         raw_wav.unlink(missing_ok=True)
     stats = _ebur128(ff, out_wav)
-    return {"out": str(out_wav), "placed": len(placed), "missing": missing_sfx, "warnings": warnings, "ebur128": stats}
+
+    # Stems for hand editing: same make-up gain as the master, no limiter, float so nothing clips.
+    # loudnorm in linear mode applies one static gain, target - measured; reuse it.
+    makeup = 1.0 if pre_i is None else 10 ** ((target_lufs - pre_i) / 20.0)
+    stems = {}
+    for name, buf, present in (("music_bed", bed_buf, has_bed), ("sfx", sfx_buf, bool(placed))):
+        stem_wav = out_wav.with_name(f"{out_wav.stem}_{name}.wav")
+        if present:
+            _write_wav(ff, buf * makeup, stem_wav, codec="pcm_f32le")
+            stems[name] = str(stem_wav)
+        else:
+            stem_wav.unlink(missing_ok=True)  # never leave a stale stem from an earlier mix
+    return {"out": str(out_wav), "placed": len(placed), "missing": missing_sfx, "warnings": warnings,
+            "ebur128": stats, "stems": stems}
 
 
 def main(argv=None):
@@ -391,6 +416,12 @@ def main(argv=None):
     except ValueError:
         disp = str(out_p)
     print(f"wrote {disp} · {res['placed']} SFX placed · {eb.get('I')} LUFS, peak {eb.get('peak')} dBTP, LRA {eb.get('LRA')}")
+    for name, sp in res["stems"].items():
+        try:
+            sd = str(Path(sp).resolve().relative_to(root.resolve()))
+        except ValueError:
+            sd = sp
+        print(f"wrote stem {name}: {sd}")
     for w in res["warnings"]:
         print(f"WARN {w}")
     for eid, fname in res["missing"]:

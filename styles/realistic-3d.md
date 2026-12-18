@@ -7,6 +7,7 @@ Suited to machines, vehicles, real-world places, and outdoor/indoor physical wor
 - **Real metric scale & bevels:** Pick `1 scene unit = 1 metre` (or `1 cm`) before modeling; bevel all hard edges so specular highlights catch realistically.
 - **Surface truth lives in roughness:** Vary albedo, roughness, and subtle normal detail via procedural noise (`realism/noise.ts`, `shade.ts` `weather()`): worn edges (`edges()`), dust on upward faces, grime near ground contact.
 - **Sky-driven lighting & air:** For outdoor scenes use `realism/sky.ts` (`skyLight` Preetham sky + PMREM ground bounce + `sun.ts` texel-snapped shadow box) and height haze (`air()`). For interiors or Blender shots, prefer `AgX` tone mapping, raytraced soft shadows, and camera `dof`.
+- **Real objects and surfaces first:** Recognisable objects come from CC0 models or the library (`<Model>`), surfaces from scans (`<PbrMaterial>`), interior light from a photographed HDRI (`<Stage hdri>`); see `references/assets-and-reuse.md`. Code-model only what no photo exists of.
 - **Full-bleed world & foreground framing:** Keep near elements below eye level or off-focus along the frame edges so the world never cuts off into a black void.
 
 ## Motion Grammar

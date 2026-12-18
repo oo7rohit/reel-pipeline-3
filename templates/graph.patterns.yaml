@@ -74,6 +74,29 @@ nodes:
       - {path: assets/sfx/cue_sheet.yaml, check: file}
       - {path: assets/music/bed.wav, check: audio}
 
+  # Plan A: scene proof frames. One real final-fidelity frame per scene, approved by the creator BEFORE any act is built.
+  - id: scenes.proof
+    title: "Scene proof frames: one real frame per scene on a numbered board (SCENES.md, scene_frames/)"
+    executor: ai
+    kind: plan
+    group: plan
+    route: claude-code
+    needs: [timing]
+    prompt: pipeline/prompts/plan.md
+    outputs:
+      - {path: pipeline/SCENES.md, check: file}
+      - {path: reports/scene_frames_board.png, check: image, size: any}
+
+  - id: scenes.approve
+    title: "Creator approves every scene frame (approved_frames/<scene>.png)"
+    executor: human
+    kind: gate
+    group: plan
+    gate: true
+    needs: [scenes.proof]
+    packet: reports/scene_frames_board.png
+
+  # Every act below must also list `scenes.approve` in `needs`, and its prompt lists its scenes' approved frames.
   # Continuous Act: 3D (Three.js + Stage + Shutter) or Tactile 2D/UI (<CameraHtml>/<Camera> + TactileUI + motion2d)
   - id: act01.hook
     title: "Act 1 (Hook): <Frame-0 contradiction and escalation>"
@@ -134,6 +157,8 @@ nodes:
       - {path: remotion/src/previews/Master.entry.tsx, check: file}
       - {path: out/audio/events.json, check: file}
       - {path: out/audio/mix_master.wav, check: audio}
+      - {path: out/audio/mix_master_music_bed.wav, check: audio}
+      - {path: out/audio/mix_master_sfx.wav, check: audio}
       - {path: out/<reel>_master.mov, check: video}
       - {path: out/<reel>_ig.mp4, check: video}
       - {path: out/cover.png, check: image}

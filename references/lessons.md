@@ -1,27 +1,43 @@
-# Lessons from Past Reels
-**purpose first, smooth handoffs, one clear place to look.**
+# Lessons: what the reels that worked have in common
 
-## Audience & Retention (`findings.md`)
+Reset 2026-12-17. Only two reels have performed well, so only they count as evidence:
 
-1. **Frame 0 decides distribution (`Shazam` 58.2% skip vs `Vande Bharat` 33.7% skip):** Establishing shots ("You're in a packed pub") bleed 48% of viewers by 3 s. *Rule:* Frame 0 is the subject + core surprise already moving, with kinetic headline text starting by `0.5 s`.
-2. **Long abstract second sentences bleed 3–10 s (`Tap & Pay` −23 pts, `Shazam` −25 pts vs `Vande Bharat` −18 pts):** *Rule:* Beat 2 is a short concrete reaction or visual escalation ("Wait—Japan?") paired with a visible scale/state change.
-3. **Mid-video recaps trigger exits (`Tap & Pay` dropped 20% → 13% at 60–75 s):** *Rule:* Zero recap before bonus material; move straight from payoff to closing callback/stake.
-4. **Runtime ≤ 90 s:** `start` flags audio over 90 s before discovery starts.
+| Reel | Posted | Views | Reach | Likes | Comments | Shares | Saves | Avg watch | Length | Look | Production |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **Broken Glass** | 2026-12-16 | **231,933** | 153,248 | 18,847 | 399 | **11,841** (5.1% of views) | 1,373 | 40.2 s (52%) | 76.8 s | `realistic-3d`: one warm dark studio, a real-looking glass | `productions/broken_glass/` |
+| **Absolute Hot** | 2026-12-04 | **55,737** | 39,068 | 2,169 | 23 | 88 | 260 | 48.6 s (47%) | 103 s | `luminous-3d` variant, 2D in Remotion: one luminous dark world | `productions/absolute_hot/` |
 
+The other 17 reels: 196–6,126 views, 0–65 shares, average watch 12–39 s. Numbers from the Instagram API on 2026-12-17 (`analytics/ig_latest.csv`; refresh with `python3 analytics/ig_stats.py`, which reads the token from Keychain).
 
- **Purpose in the first beat, not at 15–20 s (`Shannon`):** A surprising claim in 3 s (rule 1) is not the same as a viewer knowing *what this video is for*. Shannon opened on hook text and a wall of tiles, and viewers only worked out the point (why surprise = information = compressibility) after 15–20 s. *Rule:* The opening line must say, in plain words, what the viewer will understand by the end ("By the end you'll know why a boring year compresses to 159 bytes and a surprising one doesn't"), shown in the very first frames. Write it as a one-sentence **Purpose line** in `pipeline/PLAN.md` and check frame 0–3 s against it. If a stranger can't state the purpose after 5 s with sound on, the hook failed, however punchy it is.
+What the numbers add: **Broken Glass spread by shares** (11,841 shares, more than half its likes); Absolute Hot spread without them (88 shares) and held viewers longest in seconds. So there are two routes so far: a reel people send to someone (Broken Glass's ending is personal: "But her coming back? Zero."), and a reel people watch through (Absolute Hot's climb).
 
+These are traits the two share, read from their scripts and plans. With two reels and one day of numbers, they are **patterns to start from, not proven causes**. Test them, and when a new reel performs well or badly, update this file with `learn`.
 
-## Visual Craft & Pipeline (`reel-pipeline-2` Post-Mortem)
+## 1. Topic and hook
 
-5. **Hardcoded dark wireframe templates make every reel look like flat slides (`NavIC`, `Two Generals`, `Trembling`):** *Rule:* Never default to `#0B0F17` + 4 px boxes. Run `discover` + render 2–3 contrasting **style frames** (`style`) and lock the look on pixels before planning acts.
-6. **Literal node prompts produce bare primitives (`NavIC` yellow cube satellite, `Vande Bharat` padlock icon):** *Rule:* Fresh-context brainstorm (`picture-brainstormer`) first; require modelled bevels/housings/textures, real UI layouts, or true physical mechanisms.
-7. **Isolated 14-step fragmentation kills continuity and creates dead bottom thirds:** *Rule:* Group beats into 3–5 continuous **Acts** sharing `setup.world` (`Stage`, PMREM lighting, fog, shared props, camera poses). Fill 100% of `1080×1920` while keeping focal text/labels inside the UI-safe core (`x 80–940, y 240–1260`).
-8. **Banning springs/overshoot makes 2D and UI look dead (`Trembling` `S04`–`S11`):** *Rule:* Use `kit/` physics (`spring2d`/`pop`, `move({antic, lock})`, `stagger`, `hinge`, `spin`, `Shutter` motion blur, `<CameraHtml>`/`<Camera>` parallax, `TactileUI`).
-9. **5-round clerical reviews burn effort without improving pixels (`Trembling/s03` took 5 rounds over citation lines while shipping an empty dark bottom third):** *Rule:* Scripts (`pipe3 check`, `pipe3 inspect`) handle mechanical verification. Reviewers judge **Mute Test, Visual Density, Look-Bar, and Motion Weight**—in one review per node; the fix pass that answers it marks the node done, and later tweaks come from the creator directly.
-10. **Pre-animation SFX guessing drifts off contact frames; raw sine beeps sound cheap:** *Rule:* Export `EVENTS[]` directly from scene animation constants (`pipe3 events`) and bind real foley first + musical-key `designed.py` stems (`pipe3 mix`).
-11. **Technical lessons still active:**
-    - Never use `Math.random()`, `Date`, or `useFrame` clocks in Remotion/three.js (use seeded noise + `useCurrentFrame()`).
-    - Tone-map once; use `ThreeCanvas` from `kit/` so frame 0 after mount is never blank; wrap screen-space passes with NaN clamping (`Shutter` does this).
-    - No AI imagery or AI video for specific real objects, people, dates, or logos; no exact static frame seams against AI video clips (use dissolves or fast cuts via `conform`); inspect all four corners for watermarks.
-    - Check claims on **rendered pixels/props**, not source-code fallback strings.
+1. **An everyday object plus a question people half-know.** A steel coin and "nothing is colder than −273°C"; a broken glass and "it can't unbreak". The viewer already knows half of it; the reel gives the other half.
+2. **The first line states a surprising true thing plainly.** "Physics never banned a broken glass from fixing itself." / "Is there an absolute hot?" No setup, no scenery, no sourcing.
+3. **Frame 0 is the hero object already moving, and the hook words build on it.** Shards flying back into the glass; a frosted coin in a cold world. The hook line builds word by word from frame 0, with the key words in the accent colour.
+
+## 2. Structure
+
+4. **One object carries the whole reel.** The coin is heated through every stage; the glass breaks, is sealed, becomes the pixel cup and returns as atoms. The viewer follows one thing, not a list of facts.
+5. **A plain question re-hooks the middle, then the answer is something real.** "Sounds theoretical, right? Humans actually built it." (CERN, ~46 s) and "It should stay broken forever, right?", answered by a real computed scramble that snaps back at move 25 (~29–45 s). The answer is shown, not described.
+6. **The proof is real, not a drawing of a claim.** The cat map is the actual 101×101 computation, every frame; the temperature ladder is one gauge climbing through real figures. Each gives one screenshot moment (the cup snapping back; the gauge hitting the ceiling).
+7. **The ending calls back to the hook in its own words, with a human twist.** "Physics never banned it… But her coming back? Zero." / "…which makes minus 273 feel pretty cozy." In Broken Glass the twist turned physics into something about a person, and that reel was shared 11,841 times: aim for a last line someone would send to a friend. The last frame can loop to frame 0.
+8. **No recap before the end.** Neither reel summarises mid-way; they go from payoff to callback.
+9. **Length was not the limit.** Absolute Hot ran 103 s. Flag anything over 90 s to the creator, but do not cut good material only for length.
+
+## 3. Picture
+
+10. **One locked look, one continuous world, few acts.** 4 acts (Broken Glass) and 8 acts (Absolute Hot), each in one world with continuous seams. No cuts back to blank slides.
+11. **Colour has one meaning.** Amber is energy in Broken Glass; the accent's hue is the temperature in Absolute Hot. The eye knows what to follow.
+12. **A persistent anchor where the story is a climb.** Absolute Hot's left-edge heat gauge made every jump read as one climb.
+13. **The creator's own touch.** The channel character on the rhetorical question and the punchline (Absolute Hot); the creator's pencil drawing for the last line (Broken Glass).
+
+## 4. Process that produced them
+
+14. **Style frames locked on pixels before planning** (both).
+15. **Every scene approved by the creator as a rendered frame before it was built** (Broken Glass, `planning.md` §2a). Builders matched the approved frame; nothing was redesigned after approval.
+16. **Claims fixed before the build.** Each reel's `film_rules.md` lists exactly which figures may appear on screen and how they are spelled; the fact-check changed a scene (the glass must break *inside* the sealed box) before it was built.
+17. **Reference mechanics copied literally** (`creator-references.md`, written after Absolute Hot).

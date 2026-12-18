@@ -4,7 +4,7 @@ Suited to invisible systems, physics, networks, microchips, signal processing, a
 
 ## Visual Signature
 
-- **Atmospheric `Stage` (`kit/remotion/src/kit/Stage.tsx`):** Never render on a flat black void. Use the screen-space `Ground` shader (`rise` warm/cool scatter + lit `horizon` band), exponential fog (`fogExp2`) matching `fogColor`, a custom `PMREMGenerator` environment so dark metallic housings reflect subtle light strips, and soft near-lens bokeh `puffs`.
+- **Atmospheric `Stage` (`kit/remotion/src/kit/Stage.tsx`):** Never render on a flat black void. Use the screen-space `Ground` shader (`rise` warm/cool scatter + lit `horizon` band), exponential fog (`fogExp2`) matching `fogColor`, a custom `PMREMGenerator` environment so dark metallic housings reflect subtle light strips (or a dim studio HDRI via `<Stage hdri>` when housings must read as real metal), and soft near-lens bokeh `puffs`.
 - **Colour hierarchy (one hot accent):** Deep low-saturation atmospheric ground; **one primary accent** (e.g. gold/amber or electric cyan) carries what the viewer follows and lights its surroundings; secondary system colours carry distinct semantic roles.
 - **Modelled physical assemblies:** Real bevels, housings, panel seams, cables, pins, and procedural canvas roughness/normal maps (`realism/noise.ts`). Never ship bare untextured boxes or spheres as hero hardware.
 - **Optical depth & Shutter finish:** Use `Shutter` sub-frame motion blur (`blurSamples(pixelSpeed(...))`), `soft` half-res Gaussian background DOF layer (`BG_LAYER`), HDR linear-light `UnrealBloomPass` (threshold `>= 1.0` so only genuine emitters bloom), single `NeutralToneMapping`, and subtle `Finish` grain (prevents dark-gradient banding under Instagram compression).

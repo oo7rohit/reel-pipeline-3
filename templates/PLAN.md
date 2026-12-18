@@ -9,6 +9,12 @@
 - **Paid off by:** `{{actNN}}` at {{time}} s
 - **Cover frame:** `{{node}}`, VO frame {{f}}
 
+## Scene Frames (creator-approved before any build; `planning.md` §2a)
+
+| Scene | Beats | Picture (one line) | Proof frame | Verdict |
+|---|---|---|---|---|
+| {{S01}} | {{b01}} | {{...}} | `pipeline/approved_frames/{{s01}}.png` | {{approved / re-concept 2 / dropped, date}} |
+
 ## Acts & Beats
 
 | Act / Step | Beats | Time | Narration (short) | Picture & Physical Event (Mute Test) | Tool & Camera Spine | Node |

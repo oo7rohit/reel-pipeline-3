@@ -42,6 +42,8 @@ nodes: [...]
     - {path: renders/three/act01.mov, check: video, frames: auto}
 ```
 
+Scene approval: the graph carries a `scenes.proof` node and a `scenes.approve` human gate (`gate: true`); every act node lists `scenes.approve` in `needs`, and its prompt names its approved frames (`pipeline/approved_frames/<scene>.png`). See `planning.md` §2a.
+
 Validation rules (`pipe3 validate`):
 - Lowercase, unique IDs (`^[a-z0-9][a-z0-9._-]*$`).
 - Acyclic dependency graph (`needs`).
@@ -84,7 +86,7 @@ Run from the reel root (or pass `--reel DIR`).
 | `pipe3 inspect ID [--keyframes F1,F2,...]` | Extract start/end/key-word stills, 30-frame temporal motion strip, 270×480 phone thumb, safe-zone overlay, YAVG flicker & dead-void % into `nodes/ID/stills/inspect/` |
 | `pipe3 board OUT.png [--title T] IMG1\|lbl1 ...` | Build labeled contact board for style frames or key-frame beat sheets |
 | `pipe3 events` | Collect `EVENTS` from `remotion/src/steps/*.events.ts` into `out/audio/events.json` |
-| `pipe3 mix [--cue assets/sfx/cue_sheet.yaml]` | Mix `vo_full.wav`, `bed.wav`, and event-synced SFX with pan + phrase-merged ducking into −14 LUFS `out/audio/mix_master.wav` |
+| `pipe3 mix [--cue assets/sfx/cue_sheet.yaml]` | Mix `vo_full.wav`, `bed.wav`, and event-synced SFX with pan + phrase-merged ducking into −14 LUFS `out/audio/mix_master.wav`, plus `mix_master_music_bed.wav` and `mix_master_sfx.wav` stems in the same folder for hand editing |
 | `pipe3 conform CONFIG` | Fit AI/external clips to frame grid (`conform_ai.py`) |
 | `pipe3 kit [DIR]` / `pipe3 shot-config [ID]` | Prepare Blender kit packets and shot JSON configs |
 | `pipe3 dot` | Output Graphviz DOT diagram |

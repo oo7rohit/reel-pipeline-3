@@ -19,7 +19,8 @@ With no presenter on camera, sound sells weight, scale, and cut momentum. In `re
 2. **Dump & bind (`pipe3 events` → `assets/sfx/cue_sheet.yaml` → `pipe3 mix`):**
    - `pipe3 events` collects every act's `EVENTS[]` into `out/audio/events.json`.
    - `assets/sfx/cue_sheet.yaml` maps `event_id` (or `kinds:` fallback) → `{file, variants?, gain_db, pan?, pitch_semitones?, pitch_var?, offset_frames?, fade_in?, fade_out?, max_dur?}`.
-   - `pipe3 mix` (`scripts/mix_audio.py`) renders `out/audio/mix_master.wav`.
+   - `pipe3 mix` (`scripts/mix_audio.py`) renders `out/audio/mix_master.wav`, and beside it two stems the creator edits by hand: `out/audio/mix_master_music_bed.wav` (the bed as placed: gain, ducking, fades) and `out/audio/mix_master_sfx.wav` (every placed SFX at its time, pan, pitch and gain). Both are full-length from 0 s, carry the master's make-up gain, and are 32-bit float (no limiter, so they never clip). Laid in an editor with `assets/vo/vo_full.wav` at 0 s, the three tracks rebuild the mix. A stem with nothing in it (no bed, no placed SFX) is not written, and a stale one is removed.
+   - **Always deliver the stems with the master.** The creator often likes some parts of the sound and not others, and fixes those by hand rather than by describing them to an agent. Point to the stem paths when reporting a mix; do not merge, delete or overwrite them with a single file.
 
 ## 2. Mixing Rules (Measured via `ebur128`)
 

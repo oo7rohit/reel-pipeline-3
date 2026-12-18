@@ -8,9 +8,10 @@
 3. Run `pipe3 beats` to write `assets/vo/beats.json` and `assets/vo/vo_full.wav`.
 4. Write `reports/timing.md` with:
    - The beat table and words-per-second rate
-   - Flag if total runtime > 90 s
-   - Script retention check (from `references/lessons.md`):
-     - Does `b01` (0–3 s) deliver a surprising claim or contradiction immediately?
-     - Is `b02` (3–10 s) a short, concrete escalation rather than an abstract lecture?
-     - Are there any mid-video recaps before bonus material?
+   - Flag if total runtime > 90 s (tell the creator; Absolute Hot worked at 103 s, so do not cut only for length)
+   - Script check against `references/lessons.md` §1–2:
+     - Does `b01` (0–3 s) state a surprising true thing about an everyday object plainly?
+     - Does one object carry the whole script?
+     - Is there a plain-question re-hook in the middle, answered by something real?
+     - Does the last line call back to the hook in its own words? Any mid-video recap?
 5. Run `pipe3 check timing`, report results to the creator, and stop before `discover`.

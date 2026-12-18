@@ -1440,12 +1440,15 @@ def build_parser():
     sub.add_parser("conform", help="conform AI/external video clip to reel fps/grid")
     sub.add_parser("mix", help="event-synced SFX + VO-ducked music + -14 LUFS master")
     sub.add_parser("board", help="labeled visual storyboard / style-frame contact board")
+    sub.add_parser("assets", help="search/fetch CC0 models, HDRIs and PBR textures into remotion/public/assets")
+    sub.add_parser("lib", help="reuse components and assets across reels via the asset library")
     return ap
 
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    dispatch = {"beats": "build_beats", "conform": "conform_ai", "mix": "mix_audio", "board": "board"}
+    dispatch = {"beats": "build_beats", "conform": "conform_ai", "mix": "mix_audio", "board": "board",
+                "assets": "assets", "lib": "reuse"}
     pre = argparse.ArgumentParser(add_help=False)
     pre.add_argument("--reel")
     pre_args, rest = pre.parse_known_args(argv)

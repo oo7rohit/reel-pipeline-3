@@ -8,6 +8,7 @@ and templates/kinds/<kind>.md into section 9. Must stand alone for external chat
 ## Required External Context
 
 {{List every needed file relative to the reel root, e.g.:
+- `pipeline/approved_frames/{{scene}}.png` — **one per scene in this node: the creator-approved proof frame. Build to match it (composition, camera, scale of set pieces against the background, materials). Missing = STOP.**
 - `reports/style_frames/{{CHOSEN}}.png` — the locked visual style frame (match its lighting, contrast, material density, and palette roles)
 - `remotion/src/world/index.ts` — shared world components and poses (made by `setup.world`; import, don't edit)
 - `nodes/{{NODE}}/start_image.png` — optional reference still (reply "skip" if none)
@@ -101,6 +102,7 @@ Write complete files. Create or edit nothing outside this table.
 - [ ] `pipe3 check {{NODE}}` passes (`0` FAILs).
 - [ ] `pipe3 inspect {{NODE}}` stills and 30-frame temporal strip show full-bleed depth, crisp look-bar match against `reports/style_frames/`, and zero clipped labels.
 - [ ] Stills and temporal strip show one clear focal point, a calm background, and zero unexplained flicker.
+- [ ] **Approved-frame fidelity:** the node's key still for each scene, put beside `pipeline/approved_frames/<scene>.png`, matches composition, camera, set-piece scale and light.
 - [ ] Mute test reads cleanly across every key-word still; `EVENTS[]` match visible contacts.
 
 ## 12. How to verify
