@@ -64,18 +64,21 @@ No Google Drive token goes into a cloud session. There is no safe place to keep 
 
 The Google Drive connector still works in a session. Claude can save and read small files in your Drive. The file contents pass through the chat, so large files do not fit: voiceover audio, approved frames and final videos are too large for it.
 
-## Getting files into the session
+## What a cloud session works on
 
-- **Voiceover and approved frames:** these cannot come from Google Drive without a token. Open item: attach them in the chat when you start the session. The size limit for attachments is not known yet.
-- **Code, plan and prompts:** these come from GitHub with the checkout.
+A cloud session works on one or a few nodes of a reel, not the whole video. It does not need the voiceover audio.
+
+- **Code, plan and prompts:** from GitHub with the checkout.
+- **Timings:** from GitHub. `assets/vo/beats.json` and `pipeline/beat_map.yaml` are committed as text, so the session has the word timings it needs.
+- **Anything else a node needs:** the node's prompt lists its required files. If one is missing from the checkout, the session stops and tells you.
 
 ## Getting results back
 
-**At the end of every render, Claude sends the final video in the chat itself.** Keep it to about 30 MB, the size that has worked in the chat. If the render is larger, Claude compresses it first.
+**At the end of every node run, Claude sends the node's video output in the chat itself.** Keep it to about 30 MB, the size that has worked in the chat. If the output is larger, Claude compresses it first.
 
 | What | Route |
 |---|---|
-| Final video | Sent in the chat at the end, compressed to about 30 MB. |
+| Node video output | Sent in the chat at the end, compressed to about 30 MB. |
 | Stills and previews | Sent in the chat, compressed. |
 | Code, scripts, reports, prompts | Commit and push a branch, then open a PR. Pull with `git fetch origin <branch>`. |
 
@@ -84,7 +87,6 @@ Anything not pushed or sent in the chat is lost when the session ends.
 ## Known gaps
 
 - **Timing.** `pipe3 beats` needs whisper-cli and the MMS alignment model. The setup does not build them. Run timing on the Mac and commit its outputs.
-- **Voiceover and approved frames.** No route into the session yet (see "Getting files into the session").
 - **Blender.** Its scene and shot scripts still use Mac paths (`/Applications/Blender.app`, `/Users/rohitagrawal/...`). The creator runs Blender on the Mac.
 - **Hard-coded paths.** Many scripts in the reel folders use `/Users/rohitagrawal/...` or `/opt/homebrew/bin/ffmpeg`. Those break on Linux. Use relative paths or `PATH` lookups.
 - **Renders.** Remotion scripts pass `--gl=angle`, which was set for the Mac. It may need changing on Linux. Test a single still first: `npx remotion still <entry> out.png --frame=0`.
@@ -104,4 +106,4 @@ Git does not track:
 
 These rules are in `.gitignore`. A file type that is not on the list is ignored by default. If a new text type is needed, add it to `.gitignore`.
 
-The voiceover audio and approved frames are not in git either. See "Getting files into the session".
+The voiceover audio is not in git, and cloud sessions do not need it. They use the timings in `assets/vo/beats.json`, which is committed.
