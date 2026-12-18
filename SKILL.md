@@ -18,6 +18,8 @@ The creator keeps full control over execution route (Claude Code, external chat 
 - `pipe3` (`$SKILL/bin/pipe3`): `init`, `beats`, `frames`, `validate`, `status`, `next`, `queue`, `set`, `check`, `deliver`, `approve`, `reset`, `inspect`, `events`, `board`, `mix`, `kit`, `shot-config`, `conform`, `dot`, `log`, `assets` (search/fetch CC0 models, HDRIs, PBR surfaces), `lib` (reuse components and assets across reels).
 - `rp3` (`$SKILL/bin/rp3`): `status`, `pack`, `apply`, `sync`.
 - `shot` (`$SKILL/scripts/shot`): Blender 5 harness (creator runs it; API in `references/harness-api.md`).
+- **Linux / Claude Code cloud sessions:** read `LINUX.md` first. Once the reel has a plan, run `scripts/setup_linux.sh --reel <reel-dir>`. Blender, DaVinci Resolve and the Instagram stats stay on the creator's Mac.
+
 ## Core Principles
 
 1. **Discover before committing (`directing.md`).** Brainstorm surprising physical/analogous/impossible pictures in a fresh context *before* choosing tools or layout. Pick on **mute-test clarity**, **screenshot surprise**, and **motion spectacle**.
