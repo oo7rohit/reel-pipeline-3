@@ -3,3 +3,33 @@ __pycache__/
 *.pyc
 .DS_Store
 node_modules/
+
+# reels/: only code, text config and asset metadata are tracked.
+# Every file under reels/ is ignored unless a rule below re-includes it,
+# so images, audio, video, fonts and models are never committed.
+reels/**/*
+!reels/**/
+!reels/.gitkeep
+!reels/README.md
+!reels/**/*.py
+!reels/**/*.ts
+!reels/**/*.tsx
+!reels/**/*.js
+!reels/**/*.mjs
+!reels/**/*.sh
+!reels/**/*.md
+!reels/**/*.txt
+!reels/**/*.yaml
+!reels/**/*.yml
+!reels/**/*.json
+!reels/**/*.css
+
+# Generated output and dependencies stay out, even when they hold text.
+reels/**/out/
+reels/**/renders/
+reels/**/stills/
+reels/**/node_modules/
+reels/**/.venv/
+reels/**/media_*/
+reels/**/__pycache__/
+reels/**/pipeline/status/

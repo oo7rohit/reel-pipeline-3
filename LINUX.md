@@ -33,12 +33,12 @@ Cloud environments have no separate secrets store. Values are readable by anyone
 
 ## Per reel
 
-1. The reel folder must be inside the checkout the session clones. Decide where reel folders live (see "Open decision" at the end).
+1. The reel folder is `reels/<slug>/` in this repo. Create it with `pipe3 init reels/<slug> --title "<title>"`. Git commits only code, text config and asset metadata; see "What gets committed" at the end.
 2. Plan the reel as usual. Plan-only tools come after planning, because the plan says which tools a reel uses.
 3. Install what the plan needs:
 
    ```bash
-   scripts/setup_linux.sh --reel productions/<slug>
+   scripts/setup_linux.sh --reel reels/<slug>
    ```
 
    Add `--dry-run` to print the decisions without installing. Add `--all` to install every optional tool (not Blender).
@@ -149,7 +149,7 @@ rclone copy gdrive:reel-pipeline/navic/ ./out --progress
 |---|---|
 | Scripts, reports, PNG stills, small MP4s (well under 50 MB) | Commit and push a branch, then open a PR. Pull with `git fetch origin <branch>`. |
 | Final masters (146 MB to 2 GB here) | Upload to Google Drive (connector, or rclone), then download it on the Mac. GitHub rejects single files over 100 MB. |
-| Anything the Mac needs to continue | Commit `beats.json`, `whisper_words.json` and approved frames, so the Mac and the cloud see the same state. |
+| Approved frames, voiceover audio and other files git does not track | Not committed. See the open question under "What gets committed". |
 
 Anything not pushed or uploaded is lost when the session ends.
 
@@ -161,9 +161,18 @@ Anything not pushed or uploaded is lost when the session ends.
 - **Renders.** Remotion scripts pass `--gl=angle`, which was set for the Mac. It may need changing on Linux. Test a single still first: `npx remotion still <entry> out.png --frame=0`.
 - **GPU.** The cloud VM has no GPU that this setup uses. Renders are CPU renders.
 
-## Open decision
+## What gets committed
 
-Reel folders (`productions/<slug>/`) live in the social_videos folder on the Mac, which is not a git repo. A cloud session can only see what is in the repo it clones. Pick one:
+Each reel lives in `reels/<slug>/` in this repo. Git tracks:
+- code and scripts: `.py`, `.ts`, `.tsx`, `.js`, `.mjs`, `.sh`, `.css`
+- text config and prompts: `.md`, `.txt`, `.yaml`, `.yml`, `.json`, including `pipeline/graph.yaml`, the node prompts and the plan
+- asset metadata: source and licence notes for downloaded assets (`SOURCES.md`, `LICENSES.md`, manifests)
 
-- put reel folders inside this repo under `reels/<slug>/`, or
-- make a separate private repo for reels, and clone it next to this one.
+Git does not track:
+- binary files: images, audio, video, fonts, 3D models, HDRIs, `.blend` files
+- downloaded asset files. Their metadata is committed, and the session fetches the file again when a node needs it.
+- generated output and dependencies: `out/`, `renders/`, `stills/`, `pipeline/status/`, `node_modules/`, `.venv/`, `media_*/`
+
+These rules are in `.gitignore`. A file type that is not on the list is ignored by default. If a new text type is needed, add it to `.gitignore`.
+
+**Open question:** a cloud build also needs files that git does not track: the voiceover audio (`assets/vo/vo_source.*`, `vo_full.wav`) and the approved scene frames (`pipeline/approved_frames/*.png`). This is not decided yet. Google Drive is the likely route.
